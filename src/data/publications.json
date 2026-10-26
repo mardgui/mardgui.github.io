@@ -1,5 +1,16 @@
 [
   {
+    "id": "suq-2026",
+    "selected": false,
+    "title": "Semantic Uncertainty Quantification Needs Factual Equivalence",
+    "authors": "Joseph Hoche, Quentin Guimard, Gianni Franchi",
+    "venue": "Arxiv",
+    "year": "2026",
+    "links": {
+      "Arxiv": "https://arxiv.org/abs/2609.34967"
+    }
+  },
+  {
     "id": "sem-2026",
     "selected": true,
     "title": "SEM: Sparse Embedding Modulation for Post-Hoc Debiasing of Vision-Language Models",
@@ -48,6 +59,17 @@
       "Paper": "https://dl.acm.org/doi/abs/10.1145/3587819.3592547",
       "HAL": "https://hal.science/hal-04086814/",
       "Code": "https://gitlab.com/SMART360/"
+    }
+  },
+  {
+    "id": "phd-thesis-2023",
+    "selected": false,
+    "title": "Deep learning for adaptive 360° video streaming in virtual reality",
+    "authors": "Quentin Guimard",
+    "venue": "Ph.D. Thesis (Université Côte d'Azur)",
+    "year": "2023",
+    "links": {
+      "Paper": "https://doi.org/10.70675/d712f5c7zf97fz4b2cz903dze42113dd5a2c"
     }
   },
   {

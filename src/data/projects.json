@@ -3,7 +3,7 @@
     "id": "sem",
     "selected": true,
     "name": "SEM",
-    "description": "A post-hoc, zero-shot debiasing framework that operates in a Sparse Autoencoder (SAE) latent space to pinpoint and modulate bias-relevant neurons in Vision-Language Models.",
+    "description": "A post-hoc, zero-shot debiasing framework that operates in a Sparse Autoencoder (SAE) latent space to identify and modulate bias-relevant neurons in Vision-Language Models.",
     "tags": ["PyTorch", "Mechanistic Interpretability", "VLMs", "Debiasing"],
     "links": {
       "GitHub": "https://github.com/mardgui/SEM",

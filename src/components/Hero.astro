@@ -38,7 +38,7 @@ import profile from "/public/assets/profile.jpg";
     <div class="flex items-start sm:items-center gap-3 p-3 rounded-lg border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-500/10 text-sm">
       <span class="flex h-2 w-2 rounded-full bg-indigo-500 animate-pulse mt-1.5 sm:mt-0 shrink-0"></span>
       <p class="text-zinc-800 dark:text-zinc-200">
-        <strong>Latest News (Sep. 2026):</strong> I have joined <a href="https://www.defense.gouv.fr/amiad-agence-ia-defense" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline" target="_blank" rel="noopener noreferrer">AMIAD &ndash; French Agency for AI in Defence</a> at École polytechnique (Palaiseau) as a <strong>Research Scientist</strong> in Trustworthy&nbsp;AI!
+        <strong>Latest News (Sep. 2026):</strong> I have joined <a href="https://www.defense.gouv.fr/amiad-agence-ia-defense" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline" target="_blank" rel="noopener noreferrer">AMIAD &ndash; French Agency for AI in Defence</a> at École polytechnique (Palaiseau) as a <strong>Research Scientist</strong> in Trustworthy&nbsp;AI.
       </p>
     </div>
 
@@ -48,30 +48,30 @@ import profile from "/public/assets/profile.jpg";
       </p>
       
       <p>
-        During my Ph.D. at Université Côte d'Azur / CNRS (i3S), supervised by <a href="https://webusers.i3s.unice.fr/~sassatelli/" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-900 dark:text-zinc-100 underline decoration-zinc-300 dark:decoration-zinc-700 hover:decoration-indigo-500 transition-colors">Prof. Lucile Sassatelli</a>, I explored the links between visual content, human attention, and emotions in immersive 360° environments&mdash;designing uncertainty-aware variational architectures (such as <a href="https://dl.acm.org/doi/abs/10.1145/3524273.3528176" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">DVMS</a>) to ensure equitable streaming quality across diverse users.
+        During my Ph.D. at Université Côte d'Azur / CNRS (i3S), supervised by <a href="https://webusers.i3s.unice.fr/~sassatelli/" target="_blank" rel="noopener noreferrer" class="font-medium text-zinc-900 dark:text-zinc-100 underline decoration-zinc-300 dark:decoration-zinc-700 hover:decoration-indigo-500 transition-colors">Prof. Lucile Sassatelli</a>, I worked on 360° video streaming in virtual reality&mdash;studying the links between visual content, human attention, and emotions, and developing variational models (such as <a href="https://dl.acm.org/doi/abs/10.1145/3524273.3528176" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">DVMS</a>) to predict diverse head-motion trajectories and improve streaming quality fairness across users.
       </p>
 
       <p>
-        This focus on uncertainty, fairness, and reliability led directly to my current research on the trustworthiness of multimodal and language foundation models (LLMs, VLMs, and diffusion models). My ongoing work combines uncertainty estimation, mechanistic interpretability, and black-box auditing to understand when foundation models fail, why they fail, and how to steer them safely without costly retraining.
+        This work on uncertainty and fairness naturally led to my current research on the reliability and interpretability of multimodal and language models (LLMs and VLMs)&mdash;combining uncertainty estimation, mechanistic interpretability, and black-box auditing to understand when and why models fail, and how to mitigate those failures without costly retraining.
       </p>
     </div>
 
     <div class="pt-2">
       <h2 class="text-zinc-900 dark:text-zinc-100 font-semibold mb-3">
-        I am driven by a fundamental desire to understand how AI models work under the hood. My current research interests span three axes:
+        My current research focuses on three main directions:
       </h2>
       <ul class="space-y-3">
         <li class="flex items-start">
           <span class="text-indigo-600 dark:text-indigo-400 mr-3 mt-1 font-mono text-xs shrink-0">01</span>
-          <span><strong>Uncertainty Quantification & Reliability (Knowing <em>When</em> Models Fail):</strong> Developing principled uncertainty estimation and hallucination detection methods&mdash;such as factoring in factual equivalence in semantic uncertainty&mdash;across autoregressive LLMs, Vision-Language Models, and diffusion language models.</span>
+          <span><strong>Uncertainty Quantification & Reliability:</strong> Estimating when LLMs and vision-language models are likely to be wrong or hallucinate, including accounting for factual equivalence in semantic uncertainty.</span>
         </li>
         <li class="flex items-start">
           <span class="text-indigo-600 dark:text-indigo-400 mr-3 mt-1 font-mono text-xs shrink-0">02</span>
-          <span><strong>Mechanistic Interpretability & XAI (Understanding <em>Why</em> Models Fail):</strong> Exploring internal representations using linear probing, Sparse Autoencoders (SAEs), Concept Bottleneck Models (CBMs), and visual concept decompositions to map latent spaces onto human-understandable concepts.</span>
+          <span><strong>Interpretability & Explainability:</strong> Studying internal representations using linear probing, Sparse Autoencoders (SAEs), Concept Bottleneck Models (CBMs), and visual concepts to understand why models make specific predictions.</span>
         </li>
         <li class="flex items-start">
           <span class="text-indigo-600 dark:text-indigo-400 mr-3 mt-1 font-mono text-xs shrink-0">03</span>
-          <span><strong>Model Auditing & Post-Hoc Steering (Fixing Models <em>Without Retraining</em>):</strong> Building automated black-box benchmarks and bias discovery frameworks (like <a href="https://github.com/mardgui/C2B" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">C2B</a>) to expose failure modes, and performing surgical latent-space interventions (like <a href="https://github.com/mardgui/SEM" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">SEM</a>) to mitigate biases and hallucinations at inference time.</span>
+          <span><strong>Model Auditing & Post-Hoc Mitigation:</strong> Developing automated evaluation and bias discovery methods to identify failure modes, and post-hoc latent-space interventions to mitigate biases and hallucinations without retraining.</span>
         </li>
       </ul>
     </div>
@@ -82,7 +82,7 @@ import profile from "/public/assets/profile.jpg";
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
           Open Science & Reproducibility
         </strong>
-        I strongly believe that trustworthy AI requires transparent science. I prioritize reproducibility and open-source engineering, an ethos reflected in the public release of frameworks like <a href="https://github.com/mardgui/C2B" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">C2B</a> and <a href="https://github.com/mardgui/SEM" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">SEM</a>, as well as the <a href="https://www.acm.org/publications/policies/artifact-review-and-badging-current" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">ACM reproducibility badges</a> awarded to my doctoral research.
+        I try to make my work easy to reproduce by releasing code and datasets alongside papers&mdash;including <a href="https://github.com/mardgui/C2B" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">C2B</a> and <a href="https://github.com/mardgui/SEM" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">SEM</a>, as well as my Ph.D. projects (awarded <a href="https://www.acm.org/publications/policies/artifact-review-and-badging-current" target="_blank" rel="noopener noreferrer" class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline underline-offset-4 transition-colors">ACM reproducibility badges</a>).
       </p>
     </div>
   </div>

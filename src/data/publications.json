@@ -1,5 +1,17 @@
 [
   {
+    "id": "tipo-2026",
+    "selected": false,
+    "title": "Taking Apart and Putting Together: Tracking Objects Through Physical Transformations",
+    "authors": "Davide Gardenal, Mingxuan Liu, Flavio Vella, Quentin Guimard, Elisa Ricci",
+    "venue": "Arxiv",
+    "year": "2026",
+    "links": {
+      "Arxiv": "https://arxiv.org/abs/2611.27398",
+      "Project Page": "https://davidegardenal.github.io/tipo-tracking/"
+    }
+  },
+  {
     "id": "suq-2026",
     "selected": false,
     "title": "Semantic Uncertainty Quantification Needs Factual Equivalence",

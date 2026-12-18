@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ROB313 — Explainable AI (XAI)</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #09090b;
+        --surface: #18181b;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --border: #27272a;
+        --accent: #818cf8;
+        --accent-hover: #6366f1;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    main {
+      width: 100%;
+      max-width: 480px;
+      padding: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    nav {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    a.card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    a.card:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+    span.arrow {
+      color: var(--muted);
+      font-weight: 400;
+    }
+    a.card:hover span.arrow {
+      color: var(--accent-hover);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ROB313 — Explainable AI (XAI)</h1>
+    <p>ENSTA Paris · 2026–2027</p>
+    <nav aria-label="Course materials">
+      <a class="card" href="./slides/">
+        <span>HTML Slides</span>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="card" href="https://colab.research.google.com/drive/1x65p8qOspZP0oorbuDYPoibTA5rMo6Wd" target="_blank" rel="noopener noreferrer">
+        <span>Colab Notebook (Student)</span>
+        <span class="arrow" aria-hidden="true">&nearr;</span>
+      </a>
+    </nav>
+  </main>
+</body>
+</html>

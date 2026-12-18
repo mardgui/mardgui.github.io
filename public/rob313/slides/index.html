@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROB313 – Explainable AI (XAI) | ENSTA 2026–2027</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="deck.js"></script>
+</head>
+<body>
+<div id="deck-viewport">
+  <div id="deck-stage">
+    <div id="progress-bar"></div>
+
+    <!-- SLIDE 1: Title -->
+    <section class="slide slide-title" data-slide="1" data-act="Introduction" data-cite="">
+      <div class="title-top-row">
+        <img src="../assets/ensta_logo.png" alt="ENSTA IP Paris" class="title-logo">
+        <div class="title-badge">ROB313 — Deep Learning in Computer Vision</div>
+      </div>
+
+      <div class="title-hero">
+        <h1>Explainable Artificial Intelligence (XAI)</h1>
+        <p class="title-subtitle">From Pixel Attribution to Concepts &amp; Mechanistic Interpretability</p>
+        <p class="title-meta"><strong>Quentin Guimard</strong> &middot; 18 December 2026</p>
+      </div>
+
+      <div class="takeaway" style="max-width: 900px;">
+        <p><strong>Three questions for today:</strong> <em>Where</em> in an image did a vision model look, <em>what</em> semantic concepts drove its score, and <em>how</em> are those features wired inside its weights?</p>
+      </div>
+
+      <div class="slide-footer">
+        <span class="slide-cite">ENSTA Paris &mdash; Academic Year 2026&ndash;2027</span>
+        <span class="slide-num">1 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Definitions (Colin et al., 2026) -->
+    <section class="slide" data-slide="2" data-act="Opening" data-cite="colin2026">
+      <div class="slide-header">
+        <div class="slide-act-tag">Opening · Core Definitions</div>
+        <h2>What Are Interpretability &amp; Explainable AI (XAI)?</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Modern XAI distinguishes whether humans actually understand a model from whether an explanation interface exists (Colin, Oliver &amp; Serre, 2026):</p>
+        <div class="eq-box" style="padding: 12px 18px; border-left: 5px solid #0b3d91;">
+          <ul style="margin: 0; gap: 8px;">
+            <li><strong>Interpretability:</strong> whether a model can genuinely be <em>understood by the humans</em> who rely on it (measured behaviorally, not merely inferred).</li>
+            <li><strong>Explainable by design:</strong> architectures building transparency into the forward pass (concept bottlenecks, prototype nets)&mdash;guarantees an explanation exists, not yet human understanding.</li>
+            <li><strong>Post-hoc Explainable AI (XAI):</strong> analyzes an <em>already-trained, frozen model</em> without changing its architecture&mdash;either <em>black-box</em> (input&ndash;output queries only) or <em>white-box</em> (inspecting gradients, activations, concepts, and circuits).</li>
+          </ul>
+        </div>
+
+        <div class="fig-frame" style="margin: 2px 0;">
+          <svg viewBox="0 0 1120 156" width="1120" height="156" role="img" aria-label="Explainable by design and Post-hoc XAI both converge toward human interpretability">
+            <defs>
+              <marker id="arr-def" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                <polygon points="0 0, 10 5, 0 10" fill="#0b3d91"/>
+              </marker>
+            </defs>
+            <rect x="20" y="8" width="590" height="62" rx="8" fill="#eff6ff" stroke="#0072b2" stroke-width="2.2"/>
+            <text x="315" y="34" text-anchor="middle" font-size="16" font-weight="800" fill="#0b3d91">Explainable by Design</text>
+            <text x="315" y="56" text-anchor="middle" font-size="13.5" fill="#334155">Built into architecture f(x) (CBMs, Prototype Networks)</text>
+
+            <rect x="20" y="84" width="590" height="64" rx="8" fill="#fffbeb" stroke="#d55e00" stroke-width="2.2"/>
+            <text x="315" y="110" text-anchor="middle" font-size="16" font-weight="800" fill="#d55e00">Post-Hoc Explainable AI (XAI)</text>
+            <text x="315" y="133" text-anchor="middle" font-size="13.5" fill="#334155">Black-box (queries) &amp; White-box (gradients, concepts, circuits)</text>
+
+            <line x1="620" y1="39" x2="732" y2="66" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-def)"/>
+            <line x1="620" y1="116" x2="732" y2="88" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-def)"/>
+
+            <rect x="742" y="16" width="354" height="124" rx="10" fill="#ecfdf5" stroke="#009e73" stroke-width="2.2"/>
+            <text x="919" y="56" text-anchor="middle" font-size="17" font-weight="800" fill="#009e73">Interpretability</text>
+            <text x="919" y="86" text-anchor="middle" font-size="14.5" fill="#1e293b">Verified human understanding:</text>
+            <text x="919" y="112" text-anchor="middle" font-size="14.5" font-weight="700" fill="#009e73">can people predict &amp; audit f(x)?</text>
+          </svg>
+        </div>
+
+        <div class="takeaway" style="padding: 9px 14px;">
+          <p><strong>Key principle (Colin et al., 2026):</strong> having an explanation tool does not automatically make a model interpretable&mdash;interpretability depends on verified human understanding.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Colin, Oliver &amp; Serre (2026), "From Interpretability Methods to Interpretable Models", arXiv:2609.05399</span>
+        <span class="slide-num">2 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Four Motivations for XAI -->
+    <section class="slide" data-slide="3" data-act="Opening" data-cite="arrieta2020">
+      <div class="slide-header">
+        <div class="slide-act-tag">Opening · Motivation</div>
+        <h2>Why Do We Need XAI? Four Distinct Drivers</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Held-out accuracy tells us <em>how often</em> a vision model predicts the right label&mdash;never <em>what rule</em> it learned or when it will fail (Barredo Arrieta et al., 2020):</p>
+        <div class="motif-grid">
+          <div class="motif-card">
+            <h3 style="color: #d55e00;">1. Debugging &amp; Shortcut Detection</h3>
+            <p>Catch spurious correlations (background grass, fur color, scanner watermarks) that score 99% in validation yet collapse under distribution shift.</p>
+          </div>
+          <div class="motif-card" style="border-left-color: #0b3d91;">
+            <h3 style="color: #0b3d91;">2. Safety, Verification &amp; Trust</h3>
+            <p>Enable radiologists, autonomous-driving engineers, and auditors to check whether decisions rely on physically valid visual evidence.</p>
+          </div>
+          <div class="motif-card" style="border-left-color: #009e73;">
+            <h3 style="color: #009e73;">3. Fairness, Bias &amp; Contestability</h3>
+            <p>Audit protected-attribute leakage, uncover harmful stereotypes, and give affected users concrete recourse when an algorithm rejects them.</p>
+          </div>
+          <div class="motif-card" style="border-left-color: #cc79a7;">
+            <h3 style="color: #9d174d;">4. Scientific &amp; Visual Discovery</h3>
+            <p>Inspect internal circuits and learned motifs to discover new biomarkers in histopathology, astronomy, or remote sensing that humans overlooked.</p>
+          </div>
+        </div>
+        <div class="takeaway">
+          <p><strong>Operational goal:</strong> bridge predictive performance with reliability, accountability, fairness auditing, and domain insight.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Barredo Arrieta et al. (2020), "Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI", Information Fusion</span>
+        <span class="slide-num">3 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Hendricks Case Study + Clean vs Attention Reveal (Interactive #1) -->
+    <section class="slide" data-slide="4" data-act="Opening" data-cite="hendricks2018">
+      <div class="slide-header">
+        <div class="slide-act-tag">Opening · Case Study (Context Bias)</div>
+        <h2>Concrete Example: Fluency Can Hide Spurious Context</h2>
+      </div>
+      <div class="slide-body stack">
+        <p><strong>"Clever Hans" effect:</strong> like the horse that seemed to calculate by reading trainer posture, captioners can guess gendered words from scene context rather than the person (Hendricks et al., 2018):</p>
+
+        <div class="screen-only stack" style="gap: 8px;">
+          <div class="interactive-bar" role="group" aria-label="Hendricks clean photo vs attention reveal">
+            <button class="preset-btn active" data-hendricks-mode="captions">1. Images + Captions</button>
+            <button class="preset-btn" data-hendricks-mode="attention">2. Bold "man" + Attention</button>
+          </div>
+
+          <div class="hen-grid">
+            <div class="hen-card">
+              <img id="hendricks-img-left" src="../assets/fig_hendricks_laptop_clean.png" alt="Woman sitting at desk with monitor and keyboard" style="max-height: 230px;">
+              <p id="hendricks-cap-left" style="color: #0f172a; margin-top: 4px;">&ldquo;A man sitting at a desk with a laptop computer&rdquo;</p>
+            </div>
+            <div class="hen-card">
+              <img id="hendricks-img-right" src="../assets/fig_hendricks_tennis_clean.png" alt="Person swinging a tennis racquet on a court" style="max-height: 230px;">
+              <p id="hendricks-cap-right" style="color: #0f172a; margin-top: 4px;">&ldquo;A man holding a tennis racquet on a tennis court&rdquo;</p>
+            </div>
+          </div>
+
+          <div class="takeaway" style="padding: 8px 14px;">
+            <p id="hendricks-readout">Left looks wrong; right looks fine at first glance. Toggle Step 2 to bold &ldquo;man&rdquo; and reveal why the model produced both.</p>
+          </div>
+        </div>
+
+        <div class="print-only stack" style="gap: 8px;">
+          <div class="hen-grid">
+            <div class="hen-card">
+              <img src="../assets/fig_hendricks_laptop.png" alt="Hendricks et al. attention map highlighting laptop" style="max-height: 240px;">
+              <p style="color: #0f172a; margin-top: 4px;">&ldquo;A <strong style="color:#d55e00;">man</strong> sitting at a desk with a laptop computer&rdquo;</p>
+            </div>
+            <div class="hen-card">
+              <img src="../assets/fig_hendricks_tennis.png" alt="Hendricks et al. attention map highlighting tennis racquet" style="max-height: 240px;">
+              <p style="color: #0f172a; margin-top: 4px;">&ldquo;A <strong style="color:#d55e00;">man</strong> holding a tennis racquet on a tennis court&rdquo;</p>
+            </div>
+          </div>
+          <div class="takeaway" style="padding: 8px 14px;">
+            <p><strong>Revealed bias (Hendricks et al., 2018):</strong> Left is <em>wrong</em> (attends to the laptop); right is <em>right for the wrong reasons</em> (attends to the racquet instead of the player).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Hendricks et al. (2018), "Women Also Snowboard: Overcoming Bias in Captioning Models", ECCV</span>
+        <span class="slide-num">4 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Stakeholder Audience -->
+    <section class="slide" data-slide="5" data-act="Opening" data-cite="arrieta2020">
+      <div class="slide-header">
+        <div class="slide-act-tag">Opening · Audience</div>
+        <h2>Explainability Depends on the Target Audience</h2>
+      </div>
+      <div class="slide-body">
+        <p>Because "understanding a model" serves different actions for different people, no single explanation format works everywhere (Barredo Arrieta et al., 2020):</p>
+        <table class="clean-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Stakeholder</th>
+              <th style="width: 28%;">Primary Question</th>
+              <th style="width: 30%;">Helpful Explanation</th>
+              <th style="width: 20%;">Failure Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ML Engineer</strong></td>
+              <td>Why did my model fail or exploit a shortcut?</td>
+              <td>Attribution maps, concept weights, internal circuits</td>
+              <td>Fragile OOD deployment</td>
+            </tr>
+            <tr>
+              <td><strong>Domain Expert</strong><br>(e.g., Radiologist)</td>
+              <td>Does this match physical or clinical evidence?</td>
+              <td>Localized regions, human concepts, override controls</td>
+              <td>Automation bias or distrust</td>
+            </tr>
+            <tr>
+              <td><strong>End-User / Regulator</strong></td>
+              <td>Was the decision fair, and what would change it?</td>
+              <td>Counterfactual recourse, auditable decision factors</td>
+              <td>Unlawful bias or no recourse</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="takeaway">
+          <p><strong>Design rule:</strong> identify <em>who</em> needs the explanation and <em>what decision</em> it informs before choosing an XAI method.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Barredo Arrieta et al. (2020), "Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI", Information Fusion</span>
+        <span class="slide-num">5 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Three Orthogonal Axes & Trade-off Myth -->
+    <section class="slide" data-slide="6" data-act="Opening" data-cite="arrieta2020,rudin2019">
+      <div class="slide-header">
+        <div class="slide-act-tag">Opening · Taxonomy</div>
+        <h2>Three Orthogonal XAI Axes (and the Trade-Off Myth)</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <ul>
+            <li><strong>Ante-hoc vs. Post-hoc:</strong> build interpretability into the architecture (<em>by design</em>) vs. analyze a frozen network after training.</li>
+            <li><strong>Local vs. Global:</strong> explain one prediction $f(x)$ vs. summarize learned rules across a dataset or module.</li>
+            <li><strong>Model-agnostic vs. Model-specific:</strong> query input&ndash;output pairs only vs. inspect gradients, activations, or attention weights.</li>
+          </ul>
+          <div class="warn-box">
+            <p><strong>Accuracy&ndash;interpretability myth (Rudin, 2019):</strong> interpretable structured models need not sacrifice accuracy&mdash;while post-hoc explanations of black boxes can mislead.</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <svg viewBox="0 0 540 336" width="540" height="336" role="img" aria-label="Three Orthogonal XAI Axes">
+            <rect x="12" y="12" width="516" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="28" y="40" font-size="15" font-weight="700" fill="#0b3d91">1. Timing / Design</text>
+            <rect x="28" y="52" width="228" height="36" rx="5" fill="#eff6ff" stroke="#0072b2"/><text x="142" y="75" text-anchor="middle" font-size="15" font-weight="700" fill="#0072b2">Ante-hoc (CBM, Linear)</text>
+            <rect x="284" y="52" width="228" height="36" rx="5" fill="#fffbeb" stroke="#d55e00"/><text x="398" y="75" text-anchor="middle" font-size="15" font-weight="700" fill="#d55e00">Post-hoc (Grad-CAM, SHAP)</text>
+
+            <rect x="12" y="120" width="516" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="28" y="148" font-size="15" font-weight="700" fill="#0b3d91">2. Scope</text>
+            <rect x="28" y="160" width="228" height="36" rx="5" fill="#eff6ff" stroke="#0072b2"/><text x="142" y="183" text-anchor="middle" font-size="15" font-weight="700" fill="#0072b2">Local (one image x)</text>
+            <rect x="284" y="160" width="228" height="36" rx="5" fill="#ecfdf5" stroke="#009e73"/><text x="398" y="183" text-anchor="middle" font-size="15" font-weight="700" fill="#009e73">Global (dataset / weights)</text>
+
+            <rect x="12" y="228" width="516" height="90" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="28" y="256" font-size="15" font-weight="700" fill="#0b3d91">3. Model Access</text>
+            <rect x="28" y="268" width="228" height="36" rx="5" fill="#f1f5f9" stroke="#475569"/><text x="142" y="291" text-anchor="middle" font-size="15" font-weight="700" fill="#1e293b">Model-agnostic (LIME, RISE)</text>
+            <rect x="284" y="268" width="228" height="36" rx="5" fill="#fdf2f8" stroke="#cc79a7"/><text x="398" y="291" text-anchor="middle" font-size="15" font-weight="700" fill="#9d174d">Model-specific (IG, SAEs)</text>
+          </svg>
+          <p class="fig-caption">Every method in this course occupies one coordinate across these three axes.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Barredo Arrieta et al. (2020), "Explainable Artificial Intelligence (XAI): Concepts, taxonomies, opportunities and challenges toward responsible AI", Information Fusion; Rudin (2019), "Stop Explaining Black Box Machine Learning Models for High Stakes Decisions and Use Interpretable Models Instead", Nature Machine Intelligence</span>
+        <span class="slide-num">6 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: Course Roadmap & Unified Notation -->
+    <section class="slide" data-slide="7" data-act="Opening" data-cite="">
+      <div class="slide-header">
+        <div class="slide-act-tag">Opening · Lecture Structure</div>
+        <h2>Three Levels of Explanation: Where &rarr; What &rarr; How</h2>
+      </div>
+      <div class="slide-body">
+        <p>We progress from pixel heatmaps toward semantic concepts and internal mechanistic circuits:</p>
+        <div class="fig-frame" style="margin: 4px 0;">
+          <svg viewBox="0 0 1140 230" width="1140" height="230" role="img" aria-label="Where What How progression">
+            <defs>
+              <marker id="arr-roadmap" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                <polygon points="0 0, 10 5, 0 10" fill="#0b3d91"/>
+              </marker>
+            </defs>
+            <rect x="20" y="16" width="330" height="196" rx="10" fill="#eff6ff" stroke="#0072b2" stroke-width="2.5"/>
+            <text x="42" y="50" font-size="15" font-weight="800" fill="#0072b2">ACT 1 · ATTRIBUTION</text>
+            <text x="42" y="86" font-size="28" font-weight="800" fill="#0f172a">Where?</text>
+            <text x="42" y="118" font-size="16" fill="#334155">Which pixels or patches mattered?</text>
+            <text x="42" y="150" font-size="14.5" font-weight="600" fill="#1e293b">Saliency, SmoothGrad, IG, CAM, Grad-CAM</text>
+            <text x="42" y="176" font-size="14.5" font-weight="600" fill="#1e293b">RISE, LIME, SHAP, ViTs, Sanity Checks</text>
+
+            <line x1="358" y1="114" x2="398" y2="114" stroke="#0b3d91" stroke-width="3" marker-end="url(#arr-roadmap)"/>
+
+            <rect x="405" y="16" width="330" height="196" rx="10" fill="#ecfdf5" stroke="#009e73" stroke-width="2.5"/>
+            <text x="427" y="50" font-size="15" font-weight="800" fill="#009e73">ACT 2A · CONCEPTS</text>
+            <text x="427" y="86" font-size="28" font-weight="800" fill="#0f172a">What?</text>
+            <text x="427" y="118" font-size="16" fill="#334155">Which semantic concepts drove f(x)?</text>
+            <text x="427" y="150" font-size="14.5" font-weight="600" fill="#1e293b">TCAV Concept Vectors &amp; CBMs</text>
+            <text x="427" y="176" font-size="14.5" font-weight="600" fill="#1e293b">CLIP-CBMs, Leakage, Counterfactuals</text>
+
+            <line x1="743" y1="114" x2="783" y2="114" stroke="#0b3d91" stroke-width="3" marker-end="url(#arr-roadmap)"/>
+
+            <rect x="790" y="16" width="330" height="196" rx="10" fill="#fffbeb" stroke="#d55e00" stroke-width="2.5"/>
+            <text x="812" y="50" font-size="15" font-weight="800" fill="#d55e00">ACT 2B · MECHANISTIC INTERP</text>
+            <text x="812" y="86" font-size="28" font-weight="800" fill="#0f172a">How?</text>
+            <text x="812" y="118" font-size="16" fill="#334155">What features &amp; circuits sit in weights?</text>
+            <text x="812" y="150" font-size="14.5" font-weight="600" fill="#1e293b">Polysemanticity, Superposition &amp; SAEs</text>
+            <text x="812" y="176" font-size="14.5" font-weight="600" fill="#1e293b">TextSpan, Activation Patching, Steering</text>
+          </svg>
+        </div>
+        <div class="takeaway">
+          <p><strong>Unified notation:</strong> $x$ = image, $t$ = target class, $y^t$ = logit, $h \in \mathbb{R}^D$ = hidden activations, $c \in \mathbb{R}^K$ = concepts, $W$ = linear head weights, $d_j \in \mathbb{R}^D$ = dictionary direction, $z \in \mathbb{R}^M$ = sparse latent code.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">ROB313 &mdash; Explainable Artificial Intelligence</span>
+        <span class="slide-num">7 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Act 1 Divider -->
+    <section class="slide slide-divider" data-slide="8" data-act="Act 1: Where?" data-cite="">
+      <div class="divider-act">Act 1 · Spatial Attribution</div>
+      <h2>Where Did the Model Look?</h2>
+      <p class="divider-question">Given an image $x$ and a target class $t$, assign an importance score $S_t(x)$ to each pixel, superpixel, or patch.</p>
+      <div class="fig-frame" style="align-items: flex-start;">
+        <svg viewBox="0 0 640 86" width="640" height="86" role="img" aria-label="Attribution flow">
+          <rect x="4" y="14" width="160" height="58" rx="6" fill="rgba(255,255,255,0.12)" stroke="#56b4e9" stroke-width="2"/>
+          <text x="84" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Input Image x</text>
+          <line x1="170" y1="43" x2="225" y2="43" stroke="#56b4e9" stroke-width="2.5"/>
+          <rect x="230" y="14" width="160" height="58" rx="6" fill="rgba(255,255,255,0.12)" stroke="#56b4e9" stroke-width="2"/>
+          <text x="310" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Model f(x) → yᵗ</text>
+          <line x1="396" y1="43" x2="451" y2="43" stroke="#56b4e9" stroke-width="2.5"/>
+          <rect x="456" y="14" width="180" height="58" rx="6" fill="#0072b2" stroke="#ffffff" stroke-width="2"/>
+          <text x="546" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Heatmap Sₜ(x)</text>
+        </svg>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Gradients &middot; CAM &amp; Grad-CAM &middot; RISE, LIME &amp; SHAP &middot; ViT Relevance &middot; Critical Evaluation</span>
+        <span class="slide-num">8 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Vanilla Saliency -->
+    <section class="slide" data-slide="9" data-act="Act 1: Where?" data-cite="simonyan2014">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Gradient Attribution</div>
+        <h2>Vanilla Saliency Maps: Local Input Sensitivity</h2>
+      </div>
+      <div class="slide-body cols-2-text-wide">
+        <div class="stack">
+          <p>How much does target logit $y^t$ change when we perturb pixel $(i,j)$? One backward pass computes the input gradient (Simonyan et al., 2014):</p>
+          <div class="eq-box">
+            <div class="eq-main">$$y^t(x + \delta) \approx y^t(x) + \nabla_x y^t(x)^\top \delta$$</div>
+            <div class="eq-main">$$S_t(x)_{i,j} = \max_{c \in \{R,G,B\}} \left| \frac{\partial y^t}{\partial x_{i,j,c}} \right|$$</div>
+            <p class="eq-defs">$y^t$: pre-softmax score for class $t$; $x_{i,j,c}$: RGB channel $c$ at pixel $(i,j)$; $\delta$: small perturbation.</p>
+          </div>
+          <ul>
+            <li><strong>Cost &amp; behavior:</strong> 1 forward + 1 backward pass on any differentiable model; highlights pixels with high local sensitivity.</li>
+          </ul>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/grad_vanilla.png" alt="ResNet-50 Vanilla Saliency map on a boxer dog" style="max-height: 390px;">
+          <p class="fig-caption">ResNet-50 on an ImageNet boxer dog ($p = 0.57$): silhouette appears, yet grass pixels light up with salt-and-pepper noise.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Simonyan, Vedaldi &amp; Zisserman (2014), "Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps", arXiv</span>
+        <span class="slide-num">9 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: Why Raw Gradients Fail (ReLU Shattering + Saturation) -->
+    <section class="slide" data-slide="10" data-act="Act 1: Where?" data-cite="simonyan2014,sundararajan2017">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Gradient Attribution</div>
+        <h2>Why Raw Gradients Fail: ReLU Shattering &amp; Saturation</h2>
+      </div>
+      <div class="slide-body cols-2">
+        <div class="stack">
+          <div class="fig-frame">
+            <img src="../assets/fig_relu_shattering_real.png" alt="Real ResNet-50 single-pixel intensity sweep showing almost flat logit yet 13 slope sign flips" style="max-height: 280px;">
+            <p class="fig-caption">Real ResNet-50 sweep of <strong>one grass pixel's intensity</strong> ($x_i + \delta$): logit $y^t$ stays almost flat ($\Delta y = 0.003$), yet $\partial y^t/\partial x_i$ flips sign <strong>13 times</strong> across ReLU boundaries.</p>
+          </div>
+          <p>Deep ReLU networks partition input space into tiny piecewise-linear cells: nudging a single pixel's intensity crosses activation boundaries ($w^\top a=0$), flipping its slope wildly even while global score trends remain smooth.</p>
+        </div>
+        <div class="stack">
+          <div class="fig-frame">
+            <svg viewBox="0 0 510 265" width="510" height="265" role="img" aria-label="Feature saturation plateau">
+              <text x="255" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="#d55e00">2. Feature Saturation (Zero Gradient on Key Pixels)</text>
+              <line x1="48" y1="40" x2="48" y2="220" stroke="#475569" stroke-width="1.8"/>
+              <line x1="48" y1="220" x2="482" y2="220" stroke="#475569" stroke-width="1.8"/>
+              <text x="58" y="52" font-size="13.5" font-weight="700" fill="#475569">P(dog)</text>
+              <text x="265" y="250" text-anchor="middle" font-size="13.5" font-weight="700" fill="#475569">Dog snout strength (0 → full)</text>
+              <path d="M 65 206 C 125 204, 155 70, 235 64 L 465 63" fill="none" stroke="#009e73" stroke-width="3.5"/>
+              <line x1="340" y1="63" x2="455" y2="63" stroke="#d55e00" stroke-width="3.5"/>
+              <circle cx="400" cy="63" r="6" fill="#d55e00"/>
+              <text x="395" y="94" text-anchor="middle" font-size="13.5" font-weight="700" fill="#d55e00">At x: P(dog)≈0.99, slope≈0</text>
+              <text x="155" y="132" text-anchor="middle" font-size="13.5" font-weight="700" fill="#009e73">Steep climb</text>
+            </svg>
+          </div>
+          <p><strong>Feature saturation:</strong> once visible features convince the model ($P(\text{dog})\approx 0.99$), reinforcing them further barely increases $y^t$, so $\nabla_x y^t \approx 0$.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Simonyan, Vedaldi &amp; Zisserman (2014), "Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps", arXiv; Sundararajan, Taly &amp; Yan (2017), "Axiomatic Attribution for Deep Networks", ICML</span>
+        <span class="slide-num">10 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: SmoothGrad (Real ResNet-50 Row 95 1D-to-2D Signed Averaging) -->
+    <section class="slide" data-slide="11" data-act="Act 1: Where?" data-cite="smilkov2017">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Gradient Denoising</div>
+        <h2>SmoothGrad: Canceling Local Oscillations by Signed Averaging</h2>
+      </div>
+      <div class="slide-body stack" style="gap: 10px;">
+        <p>Evaluate $\nabla_x y^t$ over $N$ noisy copies of $x$ and average <strong>with signs intact</strong> before $|\cdot|$ (Smilkov et al., 2017):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_smoothgrad_steps.png" alt="SmoothGrad real ResNet-50 single-pixel intensity sweeps on grass vs face and 2D maps" style="max-height: 292px;">
+          <p class="fig-caption">Top: exact same single-pixel sweep as Slide 10&mdash;Gaussian averaging cancels $+ / -$ noise to $\approx 0$ on grass (left) while keeping nonzero slope on the dog's face (right). Bottom: 2D copies vs. SmoothGrad ($N=25$).</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$G_{\text{SG}}(x) = \frac{1}{N} \sum_{k=1}^{N} \nabla_x y^t\!\left(x + \varepsilon_k\right), \qquad \varepsilon_k \sim \mathcal{N}(0, \sigma^2 I), \qquad S_{\text{SG}}(x)_{i,j} = \max_{c \in \{R,G,B\}} |G_{\text{SG}}(x)_{i,j,c}|$$</div>
+          <p class="eq-defs">Averaging signed slopes first cancels $+ / -$ oscillations; taking $|\cdot|$ beforehand would merely blur noise. Mitigates visual noise, not saturation.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Smilkov et al. (2017), "SmoothGrad: Removing Noise by Adding Noise", arXiv</span>
+        <span class="slide-num">11 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: Integrated Gradients (Baseline Caveat + Solutions) -->
+    <section class="slide" data-slide="12" data-act="Act 1: Where?" data-cite="sundararajan2017">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Path Attribution</div>
+        <h2>Integrated Gradients: Escaping Saturation From a Baseline</h2>
+      </div>
+      <div class="slide-body cols-2">
+        <div class="stack">
+          <p>To escape flat regions near $x$, <strong>Integrated Gradients (IG)</strong> accumulates slopes along the straight path from an uninformative <strong>baseline image</strong> $x'$ to $x$ (Sundararajan et al., 2017):</p>
+          <div class="eq-box" style="padding: 9px 14px;">
+            <div class="eq-main">$$\mathrm{IG}_i(x) \approx \frac{x_i - x'_i}{m} \sum_{k=1}^{m} \left.\frac{\partial y^t(\tilde{x})}{\partial \tilde{x}_i}\right|_{\tilde{x}=\tilde{x}_k}$$</div>
+            <p class="eq-defs">$\tilde{x}_k = x' + \frac{k}{m}(x - x')$ ($m$-step approximation to $\int_0^1$). <strong>Why completeness matters:</strong> in the integral limit, attributions sum to $\sum_i \mathrm{IG}_i(x) = y^t(x) - y^t(x')$&mdash;preventing every pixel from receiving zero credit when confidence changes.</p>
+          </div>
+          <div class="warn-box" style="padding: 8px 12px;">
+            <p><strong>Black baseline caveat &amp; fixes:</strong> with $x'=\mathbf{0}$, black pixels ($x_i=0$) get zero credit; in practice, average paths from <strong>black + white dual baselines</strong>, a <strong>blurred image</strong>, or random dataset baselines.</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_ig_path.png" alt="Integrated Gradients real ResNet-50 interpolation strip and score/gradient curve" style="max-height: 390px;">
+          <p class="fig-caption">Real ResNet-50 path from black baseline $x'$ ($\alpha=0$) to boxer $x$ ($\alpha=1$): gradients spike during the steep climb ($\alpha \in [0, 0.2]$) before saturating near $x$.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Sundararajan, Taly &amp; Yan (2017), "Axiomatic Attribution for Deep Networks", ICML</span>
+        <span class="slide-num">12 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: CAM (CNN Architecture Diagram + Base vs Reordered Equations + Real Maps) -->
+    <section class="slide" data-slide="13" data-act="Act 1: Where?" data-cite="zhou2016">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Architectural Localization</div>
+        <h2>Class Activation Mapping (CAM): Reusing GAP + Linear Weights</h2>
+      </div>
+      <div class="slide-body stack" style="gap: 10px;">
+        <p>In a CNN ending in <strong>Global Average Pooling (GAP) + a single linear layer</strong>, we weight the final $K$ conv feature maps $A^1,\dots,A^K$ directly by head weights $w_k^t$ (Zhou et al., 2016):</p>
+        <div class="cols-2" style="gap: 18px; flex: 0 0 auto; align-items: stretch;">
+          <div class="fig-frame">
+            <svg viewBox="0 0 540 165" width="540" height="165" style="max-height: 158px; width: auto;" role="img" aria-label="CNN GAP Linear architecture vs CAM heatmap extraction">
+              <defs>
+                <marker id="arr-cam" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" fill="#0b3d91"/></marker>
+                <marker id="arr-cam-orange" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" fill="#d55e00"/></marker>
+              </defs>
+              <rect x="6" y="30" width="68" height="54" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1.6"/>
+              <text x="40" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#1e293b">Image</text>
+              <text x="40" y="72" text-anchor="middle" font-size="12" fill="#475569">x</text>
+              <line x1="74" y1="57" x2="92" y2="57" stroke="#0b3d91" stroke-width="2" marker-end="url(#arr-cam)"/>
+
+              <rect x="96" y="30" width="90" height="54" rx="6" fill="#eff6ff" stroke="#0072b2" stroke-width="1.8"/>
+              <text x="141" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#0b3d91">CNN</text>
+              <text x="141" y="71" text-anchor="middle" font-size="12" fill="#334155">Layers</text>
+              <line x1="186" y1="57" x2="204" y2="57" stroke="#0b3d91" stroke-width="2" marker-end="url(#arr-cam)"/>
+
+              <rect x="208" y="20" width="122" height="72" rx="6" fill="#ecfdf5" stroke="#009e73" stroke-width="2"/>
+              <text x="269" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#009e73">Last Conv Maps</text>
+              <text x="269" y="61" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">A¹…Aᴷ ∈ ℝʰˣʷ</text>
+              <text x="269" y="79" text-anchor="middle" font-size="11.5" fill="#475569">(e.g. 7×7 grid)</text>
+              <line x1="330" y1="57" x2="348" y2="57" stroke="#0b3d91" stroke-width="2" marker-end="url(#arr-cam)"/>
+
+              <rect x="352" y="30" width="72" height="54" rx="6" fill="#f8fafc" stroke="#0b3d91" stroke-width="1.8"/>
+              <text x="388" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#0b3d91">GAP</text>
+              <text x="388" y="71" text-anchor="middle" font-size="12" fill="#475569">mean(Aᵏ)</text>
+              <line x1="424" y1="57" x2="442" y2="57" stroke="#0b3d91" stroke-width="2" marker-end="url(#arr-cam)"/>
+
+              <rect x="446" y="30" width="88" height="54" rx="6" fill="#fffbeb" stroke="#d55e00" stroke-width="2"/>
+              <text x="490" y="53" text-anchor="middle" font-size="13" font-weight="700" fill="#d55e00">Linear wₖᵗ</text>
+              <text x="490" y="71" text-anchor="middle" font-size="12" fill="#0f172a">→ logit yᵗ</text>
+
+              <path d="M 269 92 L 269 114" fill="none" stroke="#d55e00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-cam-orange)"/>
+              <path d="M 490 84 L 490 136 L 450 136" fill="none" stroke="#d55e00" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arr-cam-orange)"/>
+
+              <rect x="208" y="118" width="238" height="38" rx="6" fill="#0b3d91"/>
+              <text x="327" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">CAM: L_CAMᵗ(i,j) = Σₖ wₖᵗ Aᵢ,ⱼᵏ</text>
+            </svg>
+          </div>
+          <div class="eq-box" style="padding: 7px 14px; gap: 4px; justify-content: center;">
+            <div class="eq-main" style="font-size: 16.5px;">$$\text{Forward pass: }\; y^t = \sum_{k=1}^{K} w_k^t \left(\frac{1}{Z} \sum_{i,j} A_{i,j}^k\right)$$</div>
+            <div class="eq-main" style="font-size: 16.5px;">$$\text{CAM sum order: }\; L_{\text{CAM}}^t(i,j) = \sum_{k=1}^{K} w_k^t A_{i,j}^k \;\Longrightarrow\; y^t = \frac{1}{Z}\sum_{i,j} L_{\text{CAM}}^t(i,j)$$</div>
+            <p class="eq-defs">$Z = H\cdot W$ spatial cells. Reversing sum order applies $w_k^t$ <em>before</em> pooling to build a 2D map (often $\text{ReLU}$-clipped to keep positive evidence). Requires GAP+Linear.</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_cam_pipeline.png" alt="Real ResNet-50 last-conv feature maps linearly combined into a CAM heatmap" style="max-height: 185px;">
+          <p class="fig-caption">Real ResNet-50 <code>layer4</code> ($7\times 7$ maps): top channels ($k=693, 17, 716$) fire on face, collar, and legs before linear summation into $L_{\text{CAM}}^t$.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Zhou et al. (2016), "Learning Deep Features for Discriminative Localization", CVPR</span>
+        <span class="slide-num">13 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: Grad-CAM Interactive Stepper (#2) -->
+    <section class="slide" data-slide="14" data-act="Act 1: Where?" data-cite="selvaraju2017,zhou2016">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Gradient-Weighted Localization</div>
+        <h2>Grad-CAM: Replacing GAP Weights via Gradients</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <p><strong>Fix over CAM:</strong> pick <em>one</em> conv layer (e.g., <code>layer4</code>: $K=2048$ maps $A^1\dots A^K$, $7\times 7$) and sum all $K$ gradient-weighted maps (Selvaraju et al., 2017):</p>
+          <div class="eq-box" style="padding: 8px 14px;">
+            <div class="eq-main">$$\alpha_k^t = \frac{1}{Z} \sum_{i,j} \frac{\partial y^t}{\partial A_{i,j}^k}$$</div>
+            <div class="eq-main">$$L_{\text{Grad-CAM}}^t = \text{ReLU}\!\left(\sum_{k=1}^{K} \alpha_k^t A^k\right)$$</div>
+            <p class="eq-defs">Computes one scalar weight $\alpha_k^t$ per channel and sums all $K$ maps in that layer; $\text{ReLU}$ keeps only positive evidence for class $t$.</p>
+          </div>
+          <div class="takeaway" style="padding: 8px 14px;">
+            <p><strong>CAM as special case:</strong> in a pure GAP+Linear model, $\frac{\partial y^t}{\partial A_{i,j}^k} = \frac{1}{Z}w_k^t$, so $\alpha_k^t = \frac{1}{Z}w_k^t \propto w_k^t$!</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="screen-only stack">
+            <div class="interactive-bar" role="group" aria-label="Grad-CAM step controls">
+              <button class="preset-btn" data-gradcam-step="1">1. Input x</button>
+              <button class="preset-btn" data-gradcam-step="2">2. Feature maps Aᵏ</button>
+              <button class="preset-btn" data-gradcam-step="3">3. Signed Σ αₖᵗ Aᵏ</button>
+              <button class="preset-btn active" data-gradcam-step="4">4. ReLU + Upsample</button>
+            </div>
+            <div class="fig-frame">
+              <img id="gradcam-live-img" src="../assets/gradcam_step4_relu.png" alt="Grad-CAM interactive step visual" style="max-height: 315px;">
+              <p id="gradcam-live-cap" class="fig-caption">Step 4: Apply ReLU to keep only positive evidence for class t and upsample onto image x.</p>
+            </div>
+          </div>
+          <div class="print-only fig-frame">
+            <img src="../assets/fig_gradcam_composite.png" alt="Grad-CAM 4-step pipeline on ResNet-50 boxer dog" style="max-height: 345px;">
+            <p class="fig-caption">4-step Grad-CAM pipeline on ResNet-50 (Steps 1&ndash;4 from original image to ReLU-upsampled heatmap).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Selvaraju et al. (2017), "Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization", ICCV; Zhou et al. (2016), "Learning Deep Features for Discriminative Localization", CVPR</span>
+        <span class="slide-num">14 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 15: Grad-CAM Layer Trade-off & Dense Tasks -->
+    <section class="slide" data-slide="15" data-act="Act 1: Where?" data-cite="selvaraju2017">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Spatial Resolution &amp; Scope</div>
+        <h2>Grad-CAM Limits: Layer Resolution &amp; Other Vision Tasks</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <ul>
+            <li><strong>One layer at a time (summing all $K$ channels at that depth):</strong> earlier conv layers have sharper $28\times 28$ resolution with noisier background texture, while the final conv layer ($7\times 7$) yields coarse semantic blobs.</li>
+            <li><strong>Beyond image classification:</strong> extending Grad-CAM (Selvaraju et al., 2017) to any differentiable scalar&mdash;e.g., a detector box score or segmentation sum $\sum_{i,j} M^t_{i,j}$&mdash;shows <strong>why</strong> that region received label $t$.</li>
+            <li><strong>Blind spot:</strong> merges multiple instances of class $t$ and cannot separate overlapping causes (fur color vs. facial shape).</li>
+          </ul>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_gradcam_layers.png" alt="Real ResNet-50 Grad-CAM layer2 (28x28) vs layer4 (7x7)" style="max-height: 390px;">
+          <p class="fig-caption">Real ResNet-50 comparison choosing one layer at a time: earlier <code>layer2</code> ($28\times 28$) traces sharper contours with noisy grass peaks; final <code>layer4</code> ($7\times 7$) isolates semantic regions smoothly.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Selvaraju et al. (2017), "Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization", ICCV</span>
+        <span class="slide-num">15 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 16: RISE (Perturbation Saliency With Random Masks) -->
+    <section class="slide" data-slide="16" data-act="Act 1: Where?" data-cite="petsiuk2018">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Black-Box Perturbation</div>
+        <h2>RISE: Random Masks Without Knowing Model Internals</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>When gradients are unavailable (locked API), <strong>RISE</strong> probes $f(x)$ purely black-box by multiplying $x$ with $N$ smooth random masks $M_k$ and weighting each mask by score $f_t(x \odot M_k)$ (Petsiuk et al., 2018):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_rise_example.png" alt="Real RISE masked samples and confidence-weighted saliency map on ResNet-50 boxer" style="max-height: 270px;">
+          <p class="fig-caption">Real ResNet-50 forward passes: hiding the dog scores $0.01$, while keeping the head scores $0.66$; averaging $N=250$ upsampled masks weighted by $f_t$ isolates the head.</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$S_t(x)_{i,j} = \frac{1}{N \cdot p} \sum_{k=1}^{N} f_t\!\left(x \odot M_k\right)\, M_k(i,j)$$</div>
+          <p class="eq-defs">Bilinearly upsampling coarse $7\times 7$ random grids ($p = \mathbb{E}[M_k(i,j)] \approx 0.5$) creates smooth multi-patch windows simultaneously, probing joint visual cues without square-edge seams.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Petsiuk, Das &amp; Saenko (2018), "RISE: Randomized Input Sampling for Explanation of Black-box Models", BMVC</span>
+        <span class="slide-num">16 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 17: LIME (I) — Superpixels & Perturbations -->
+    <section class="slide" data-slide="17" data-act="Act 1: Where?" data-cite="ribeiro2016">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Model-Agnostic Local Surrogates</div>
+        <h2>LIME (I): Superpixels &amp; Binary Mask Perturbations</h2>
+      </div>
+      <div class="slide-body stack">
+        <p><strong>LIME</strong> (<em>Local Interpretable Model-agnostic Explanations</em>) explains a single prediction by grouping pixels into $K$ compact patches and querying the black box with randomly hidden patches (Ribeiro et al., 2016):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_lime_pipeline.png" alt="Real LIME 4-step pipeline with SLIC superpixels, masked probes, and signed linear weights" style="max-height: 270px;">
+          <p class="fig-caption">Real ResNet-50 example: (1) SLIC splits $x$ into $K=20$ superpixels; (2&ndash;3) query random ON/OFF masks $z'_n \in \{0,1\}^K$ for scores $f_t(z_n)$; (4) fit linear weights $w_j$.</p>
+        </div>
+        <div class="cols-2">
+          <div class="takeaway" style="padding: 8px 14px;">
+            <p><strong>SLIC superpixels:</strong> <em>Simple Linear Iterative Clustering</em> groups nearby similar-colored pixels into $K$ atomic image regions.</p>
+          </div>
+          <div class="takeaway" style="padding: 8px 14px;">
+            <p><strong>Binary input $z'_n \in \{0,1\}^K$:</strong> $z'_{n,j} = 1$ keeps superpixel $j$ visible; $z'_{n,j} = 0$ replaces it with neutral gray in perturbed image $z_n$.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Ribeiro, Singh &amp; Guestrin (2016), "Why Should I Trust You?": Explaining the Predictions of Any Classifier, KDD</span>
+        <span class="slide-num">17 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 18: LIME (II) — Breaking Down the Weighted Linear Surrogate -->
+    <section class="slide" data-slide="18" data-act="Act 1: Where?" data-cite="ribeiro2016">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Model-Agnostic Local Surrogates</div>
+        <h2>LIME (II): Fitting the Weighted Linear Surrogate</h2>
+      </div>
+      <div class="slide-body cols-2-text-wide">
+        <div class="stack">
+          <p>Testing all $2^K$ superpixel combinations is infeasible ($2^{20} &gt; 10^6$). Instead, LIME queries $N$ random masks and fits a weighted linear regression&mdash;<strong>input:</strong> which superpixels are ON/OFF ($z'_n \in \{0,1\}^K$); <strong>output:</strong> score $f_t(z_n)$&mdash;to estimate each patch's contribution $w_j$:</p>
+          <div class="eq-box" style="padding: 9px 14px;">
+            <div class="eq-main">$$g(z') = w_0 + \sum_{j=1}^{K} w_j z'_j, \qquad \pi_x(z_n) = \exp\!\left(-\frac{D(x, z_n)^2}{\sigma^2}\right)$$</div>
+            <div class="eq-main">$$w^* = \arg\min_{w} \sum_{n=1}^{N} \pi_x(z_n)\,\Big(f_t(z_n) - g(z'_n)\Big)^2 + \Omega(w)$$</div>
+            <p class="eq-defs">Distance $D(x, z_n)$ measures how much $z_n$ is masked; $\pi_x(z_n)$ upweights lightly masked images near $x$ (decay set by $\sigma$); $\Omega(w)$ keeps only top weights nonzero ($w^*_j &gt; 0$ green, $&lt;0$ red).</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <svg viewBox="0 0 430 300" width="430" height="300" role="img" aria-label="LIME weighted least squares fitting diagram">
+            <defs><marker id="arr-lime-fit" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><polygon points="0 0, 9 4.5, 0 9" fill="#0b3d91"/></marker></defs>
+            <rect x="14" y="16" width="186" height="92" rx="8" fill="#eff6ff" stroke="#0072b2" stroke-width="2"/>
+            <text x="107" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3d91">1. Sampled Masks (N)</text>
+            <text x="107" y="66" text-anchor="middle" font-size="13" fill="#1e293b">z'ₙ ∈ {0,1}ᴷ → score fₜ(zₙ)</text>
+            <text x="107" y="88" text-anchor="middle" font-size="12.5" fill="#475569">(Inputs &amp; targets for fit)</text>
+
+            <rect x="230" y="16" width="186" height="92" rx="8" fill="#fffbeb" stroke="#d55e00" stroke-width="2"/>
+            <text x="323" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#d55e00">2. Proximity Weight πₓ</text>
+            <text x="323" y="66" text-anchor="middle" font-size="13" fill="#1e293b">Few masks off → high weight</text>
+            <text x="323" y="88" text-anchor="middle" font-size="12.5" fill="#475569">Many masks off → low weight</text>
+
+            <line x1="107" y1="112" x2="180" y2="152" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-lime-fit)"/>
+            <line x1="323" y1="112" x2="250" y2="152" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-lime-fit)"/>
+
+            <rect x="52" y="156" width="326" height="58" rx="8" fill="#ecfdf5" stroke="#009e73" stroke-width="2.2"/>
+            <text x="215" y="182" text-anchor="middle" font-size="14.5" font-weight="800" fill="#009e73">3. Weighted Linear Regression</text>
+            <text x="215" y="202" text-anchor="middle" font-size="12.5" fill="#1e293b">Solve for one scalar weight wⱼ per superpixel</text>
+
+            <line x1="215" y1="216" x2="215" y2="242" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-lime-fit)"/>
+            <rect x="34" y="246" width="362" height="42" rx="6" fill="#0b3d91"/>
+            <text x="215" y="272" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">Output: Color patches green (+wⱼ) or red (−wⱼ)</text>
+          </svg>
+          <p class="fig-caption">LIME fits a weighted linear regression predicting black-box confidences from binary superpixel masks.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Ribeiro, Singh &amp; Guestrin (2016), "Why Should I Trust You?": Explaining the Predictions of Any Classifier, KDD</span>
+        <span class="slide-num">18 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 19: LIME (III) Interactive Kernel Scale & Traps (#3) -->
+    <section class="slide" data-slide="19" data-act="Act 1: Where?" data-cite="ribeiro2016">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Model-Agnostic Local Surrogates</div>
+        <h2>LIME (III): Sensitivity to Kernel Width $\sigma$ &amp; Traps</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <ul>
+            <li><strong>What is the "neighborhood"?</strong> Perturbed images hiding only 1&ndash;2 superpixels stay near $x$; heavily masked copies sit far away. Width $\sigma$ in $\pi_x(z_n) = \exp(-D(x, z_n)^2/\sigma^2)$ controls how far away perturbations still influence the regression, flipping explanations as $\sigma$ grows.</li>
+            <li><strong>Vision failure modes (Ribeiro et al., 2016):</strong> unstable to SLIC boundary cuts, stochastic mask sampling, and off-manifold gray dropouts.</li>
+          </ul>
+          <div class="takeaway">
+            <p id="lime-readout" class="screen-only">Narrow kernel ($\sigma = 0.16$): tightly tracks local upward slope around $x$.</p>
+            <p class="print-only">A narrow kernel ($\sigma=0.16$) hugs the local slope at $x$; wide $\sigma$ averages the global boundary and misleads locally.</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="screen-only interactive-bar" role="group" aria-label="LIME kernel width presets">
+            <button class="preset-btn active" data-lime-sigma="0.16">1. Narrow σ=0.16</button>
+            <button class="preset-btn" data-lime-sigma="0.45">2. Balanced σ=0.45</button>
+            <button class="preset-btn" data-lime-sigma="1.35">3. Wide σ=1.35</button>
+          </div>
+          <div class="fig-frame">
+            <svg id="lime-svg" viewBox="0 0 480 310" width="480" height="310" role="img" aria-label="LIME weighted least squares surrogate boundary"></svg>
+            <p class="fig-caption">Conceptual 2D slice around $x$: each dot is one masked image $z_n$ (radius $\propto \pi_x(z_n)$); the dashed circle shows neighborhood radius $\sigma$.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Ribeiro, Singh &amp; Guestrin (2016), "Why Should I Trust You?": Explaining the Predictions of Any Classifier, KDD</span>
+        <span class="slide-num">19 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 20: SHAP (All 8 Coalitions + Marginal Calculation + Context Explanation) -->
+    <section class="slide" data-slide="20" data-act="Act 1: Where?" data-cite="lundberg2017">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Game-Theoretic Credit</div>
+        <h2>SHAP: Sharing Prediction Credit Across Image Coalitions</h2>
+      </div>
+      <div class="slide-body cols-2">
+        <div class="stack">
+          <p><strong>SHAP</strong> records black-box score $f(S) = P(\text{boxer}\mid S)$ on every region subset $S$. Because a CNN is nonlinear, adding one part gives different jumps depending on context&mdash;so SHAP averages marginal gains over all $K!$ orderings (Lundberg &amp; Lee, 2017):</p>
+          <div class="eq-box" style="padding: 8px 14px;">
+            <div class="eq-main">$$\phi_j = \sum_{S \subseteq N \setminus \{j\}} w(S)\,\big[f(S \cup \{j\}) - f(S)\big]$$</div>
+            <p class="eq-defs">Over $N=\{1,\dots,K\}$: <code>Head</code> adds $+0.023$ alone vs. $+0.448$ with <code>Body+Bg</code>. Weight $w(S)=\frac{|S|!(K-|S|-1)!}{K!}$ gives $\phi_{\text{Head}}=\frac{1}{3}(0.023-0)+\frac{1}{6}(0.153-0.022)+\frac{1}{6}(0.344-0.013)+\frac{1}{3}(0.571-0.123)=\mathbf{+0.234}$ (Body $+0.123$, Bg $+0.214$).</p>
+          </div>
+          <div class="takeaway" style="padding: 8px 12px;">
+            <p><strong>Exact credit split:</strong> unlike single marginal differences, Shapley values sum exactly to $f(\text{All})-f(\emptyset) \approx +0.570$ ($+0.5704$ unrounded).</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_shap_coalitions.png" alt="All 8 real ResNet-50 SHAP coalitions and probabilities" style="max-height: 390px;">
+          <p class="fig-caption">All $2^3=8$ real ResNet-50 subsets for $\{ \text{Head}, \text{Body}, \text{Bg} \}$: Shapley averaging splits the exact $+0.570$ gain fairly.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Lundberg &amp; Lee (2017), "A Unified Approach to Interpreting Model Predictions", NeurIPS</span>
+        <span class="slide-num">20 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 21: KernelSHAP (Kernel Explained + Clean Curve) -->
+    <section class="slide" data-slide="21" data-act="Act 1: Where?" data-cite="lundberg2017">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Practical SHAP &amp; Perturbation Traps</div>
+        <h2>KernelSHAP: Approximating $2^K$ Coalitions via Weighting</h2>
+      </div>
+      <div class="slide-body cols-2-text-wide">
+        <div class="stack">
+          <p>Evaluating all $2^K$ subsets explodes exponentially ($K=50 \Rightarrow 10^{15}\text{ queries}$). <strong>KernelSHAP</strong> solves a weighted linear regression (like LIME), replacing LIME's distance kernel with a <strong>prescribed combinatorial weighting formula</strong> designed to recover exact Shapley values (Lundberg &amp; Lee, 2017):</p>
+          <div class="eq-box" style="padding: 8px 14px;">
+            <div class="eq-main">$$\pi_{\text{SHAP}}(z') = \frac{K - 1}{\binom{K}{|z'|}\, |z'|\,(K - |z'|)}$$</div>
+            <p class="eq-defs">Derived by Theorem 2 (with $\Omega(w)=0$ and boundary enforcement at $|z'|\in\{0,K\}$): big weights at $1$ or $K{-}1$ active patches isolate single-region effects, whereas middle splits mix patches and outnumber extremes by $\binom{K}{|z'|}$.</p>
+          </div>
+          <ul>
+            <li><strong>Vision cost &amp; flaw:</strong> still needs $500$&ndash;$2000$ forward passes, and blur/gray filling creates artificial boundaries off the natural image manifold.</li>
+          </ul>
+        </div>
+        <div class="fig-frame">
+          <svg viewBox="0 0 430 285" width="430" height="285" role="img" aria-label="KernelSHAP U-shaped coalition weighting">
+            <text x="215" y="24" text-anchor="middle" font-size="15.5" font-weight="800" fill="#0b3d91">Prescribed Shapley Weight Rule π_SHAP(|z'|)</text>
+            <line x1="56" y1="225" x2="395" y2="225" stroke="#475569" stroke-width="2"/>
+            <line x1="56" y1="48" x2="56" y2="225" stroke="#475569" stroke-width="2"/>
+            <text x="48" y="64" text-anchor="end" font-size="12" font-weight="700" fill="#475569">High</text>
+            <text x="48" y="218" text-anchor="end" font-size="12" font-weight="700" fill="#475569">Low</text>
+            <path d="M 74 64 Q 112 198, 225 204 Q 338 198, 376 64" fill="none" stroke="#0072b2" stroke-width="3.5"/>
+            <circle cx="74" cy="64" r="5" fill="#d55e00"/>
+            <circle cx="376" cy="64" r="5" fill="#d55e00"/>
+            <text x="115" y="66" font-size="12.5" font-weight="700" fill="#d55e00">1 region alone</text>
+            <text x="335" y="66" text-anchor="end" font-size="12.5" font-weight="700" fill="#d55e00">K−1 regions</text>
+            <text x="225" y="138" text-anchor="middle" font-size="12.5" fill="#475569">Half-masked splits carry less weight</text>
+            <text x="225" y="256" text-anchor="middle" font-size="13.5" font-weight="700" fill="#334155">Number of active superpixels |z'| (1 to K−1)</text>
+          </svg>
+          <p class="fig-caption">Upweighting tiny subsets (1 patch added) and near-full subsets (1 patch removed) recovers exact Shapley values via least squares.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Lundberg &amp; Lee (2017), "A Unified Approach to Interpreting Model Predictions", NeurIPS</span>
+        <span class="slide-num">21 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 22: ViT Explanations I (Raw Attn vs Min-Head Rollout) -->
+    <section class="slide" data-slide="22" data-act="Act 1: Where?" data-cite="jain2019,abnar2020">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Vision Transformer Attribution</div>
+        <h2>Vision Transformers (I): Why Raw Attention Fails &amp; Rollout</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Attention weights alone are <strong>not explanations</strong> (Jain &amp; Wallace, 2019): residual skip connections ($+I$) and MLPs remix tokens across all $L$ blocks. <strong>Attention Rollout</strong> recursively composes attention across layers to trace flow into <code>[CLS]</code> (Abnar &amp; Zuidema, 2020):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_vit_rollout.png" alt="Real ViT-B/16 Doberman+Cat composite comparing Raw attention vs min-head Attention Rollout" style="max-height: 225px;">
+          <p class="fig-caption">Real <code>ViT-B/16</code> on a composite (<em>Doberman</em> + <em>Egyptian cat</em>): taking the minimum across heads suppresses noisy sink tokens so Rollout highlights both animals&mdash;yet produces the exact same map for both classes.</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$\tilde{A} = \hat{A}^{(L)} \cdots \hat{A}^{(1)}, \quad \hat{A}^{(\ell)} = 0.5\,A_{\text{fused}}^{(\ell)} + 0.5\,I, \qquad S_{\text{Rollout}} = \mathrm{reshape}_{14\times 14}\!\left(\tilde{A}_{[\text{CLS}],\, 1:N}\right)$$</div>
+          <p class="eq-defs">Tracing top-down over $N=196$ patches: $+0.5\,I$ models residual skips and $\min$-head fusion suppresses sink tokens (often used in ViTs instead of mean fusion). Class-agnostic since $t$ never enters $\tilde{A}$.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Jain &amp; Wallace (2019), "Attention is not Explanation", NAACL; Abnar &amp; Zuidema (2020), "Quantifying Attention Flow in Transformers", ACL</span>
+        <span class="slide-num">22 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 23: ViT Explanations II (Chefer ICCV 2021 Generic Attention-Model Relevance) -->
+    <section class="slide" data-slide="23" data-act="Act 1: Where?" data-cite="chefer2021iccv">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Vision Transformer Attribution</div>
+        <h2>Vision Transformers (II): Class-Specific Gradient Relevance</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>To make ViT attention <strong>class-discriminative</strong>, weight each attention map by its target gradient $\nabla_{A^{(\ell)}} y^t$ just as Grad-CAM weights conv maps (Chefer et al., 2021):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_vit_chefer.png" alt="Real ViT-B/16 Chefer Gradient-Weighted Relevance isolating Doberman vs Egyptian cat" style="max-height: 270px;">
+          <p class="fig-caption">Real <code>ViT-B/16</code> on the exact same composite (<em>Doberman</em> $p=0.23$, <em>Egyptian cat</em> $p=0.33$): differentiating $y^{\text{Dog}}$ isolates the dog's torso &amp; legs; differentiating $y^{\text{Cat}}$ isolates the cat's face!</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$\bar{C}^{(\ell), t} = \mathbb{E}_m\!\left[\left(A^{(\ell)} \odot \nabla_{A^{(\ell)}} y^t\right)_+\right], \qquad R \leftarrow R + \bar{C}^{(\ell), t}\, R \quad (R^{(0)} = I)$$</div>
+          <p class="eq-defs">Positive clamping $(\cdot)_+$ filters out negative evidence before averaging across attention heads ($\mathbb{E}_m$) and accumulating $R_{[\text{CLS}],\, 1:N}$ into a $14\times 14$ heatmap.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Chefer, Gur &amp; Wolf (2021), "Generic Attention-model Explainability for Interpreting Bi-Modal and Encoder-Decoder Transformers", ICCV</span>
+        <span class="slide-num">23 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 24: Adebayo Sanity Checks Interactive (#4) -->
+    <section class="slide" data-slide="24" data-act="Act 1: Where?" data-cite="adebayo2018">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Critical Evaluation</div>
+        <h2>Sanity Checks: When Pretty Saliency Maps Lie</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <p><strong>Randomization Test (Adebayo et al., 2018):</strong> randomize layers top-down and measure <strong>Spearman rank correlation $\rho$</strong> on flattened 1D heatmaps ($\bar{\rho}$ over 5 seeds).</p>
+          <ul>
+            <li><strong>Grad-CAM ($\bar{\rho}$):</strong> <span id="adebayo-cam-rho" class="mono">0.16</span> &mdash; collapses as weights randomize (<strong>passes</strong>).</li>
+            <li><strong>Guided Backprop ($\bar{\rho}$):</strong> <span id="adebayo-gb-rho" class="mono">0.79</span> &mdash; clamps negative gradients at ReLUs, still tracing edges under random weights (<strong>fails!</strong>).</li>
+          </ul>
+          <div class="warn-box" style="padding: 9px 12px;">
+            <p id="adebayo-stage-note" class="screen-only">Two conv blocks + linear layer randomized: Grad-CAM collapses (ρ = 0.16, passes); Guided Backprop preserves edges (0.79, fails).</p>
+            <p class="print-only">Grad-CAM collapses from 1.00 &rarr; 0.16 under weight randomization, whereas Guided Backprop behaves as a model-independent edge detector (1.00 &rarr; 0.79).</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="screen-only stack">
+            <div class="interactive-bar" role="group" aria-label="Adebayo randomization cascade">
+              <button class="preset-btn" data-adebayo-stage="0">1. Trained</button>
+              <button class="preset-btn" data-adebayo-stage="1">2. Rand fc</button>
+              <button class="preset-btn" data-adebayo-stage="2">3. +layer4</button>
+              <button class="preset-btn active" data-adebayo-stage="3">4. +layer3</button>
+            </div>
+            <div class="fig-frame">
+              <img id="adebayo-live-img" src="../assets/adebayo_3_layer3.png" alt="Adebayo cascading randomization comparison" style="max-height: 315px;">
+              <p class="fig-caption">ResNet-50 randomization cascade (5-seed mean Spearman rank correlation $\bar{\rho}$ vs. trained heatmap).</p>
+            </div>
+          </div>
+          <div class="print-only fig-frame">
+            <img src="../assets/fig_adebayo_cascade.png" alt="Adebayo 2x4 cascading randomization grid" style="max-height: 350px;">
+            <p class="fig-caption">ResNet-50 cascade (5-seed mean $\bar{\rho}$): Grad-CAM breaks apart (1.00 &rarr; 0.16) while Guided Backprop acts as an edge detector (1.00 &rarr; 0.79).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Adebayo et al. (2018), "Sanity Checks for Saliency Maps", NeurIPS</span>
+        <span class="slide-num">24 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 25: Plausibility vs Faithfulness (Deletion / Insertion AUC) -->
+    <section class="slide" data-slide="25" data-act="Act 1: Where?" data-cite="petsiuk2018,adebayo2018">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Quantitative Evaluation</div>
+        <h2>Plausibility vs. Faithfulness: Deletion &amp; Insertion AUC</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <ul>
+            <li><strong>Plausibility trap:</strong> humans judge sharp object outlines as intuitive even when the heatmap ignores what the network computes (Adebayo et al., 2018).</li>
+            <li><strong>Deletion test (lower AUC = better):</strong> progressively blur/mask top-scoring pixels first and track confidence drop (Petsiuk et al., 2018).</li>
+            <li><strong>Insertion test (higher AUC = better):</strong> start from blur and reveal top-scoring pixels first to track score recovery.</li>
+          </ul>
+          <div class="takeaway">
+            <p><strong>ResNet-50 result:</strong> IG &amp; Grad-CAM beat random order cleanly (Del AUC <code>0.017 / 0.035</code> vs. <code>0.122</code>; Ins AUC <code>0.338 / 0.374</code> vs. <code>0.160</code>).</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_deletion_insertion.png" alt="Real Deletion and Insertion faithfulness curves for ResNet-50" style="max-height: 390px;">
+          <p class="fig-caption">Real ResNet-50 Deletion (left) and Insertion (right) curves comparing Grad-CAM, Integrated Gradients, and a random pixel baseline.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Petsiuk, Das &amp; Saenko (2018), "RISE: Randomized Input Sampling for Explanation of Black-box Models", BMVC; Adebayo et al. (2018), "Sanity Checks for Saliency Maps", NeurIPS</span>
+        <span class="slide-num">25 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 26: Act 1 Synthesis — Why "Where" Is Not Enough -->
+    <section class="slide" data-slide="26" data-act="Act 1: Where?" data-cite="">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 1 · Transition to Concepts</div>
+        <h2>The Fundamental Limit of "Where?": Spatial Ambiguity</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <div class="warn-box">
+            <p><strong>When two concepts overlap on the exact same pixels, no spatial heatmap can disentangle them.</strong></p>
+          </div>
+          <ul>
+            <li>Train a biased ResNet-18 on <code>Cats_Dogs_Cars_Reduced</code> (White Dogs, Black Cats, both-color Cars): 100% ID val collapses to <strong>8.7% OOD</strong> on Black Dogs &amp; White Cats.</li>
+            <li>On OOD mistakes (right), Grad-CAM still focuses squarely on the animal&mdash;leaving <strong>which visual concept</strong> (fur color vs. facial shape) drove the wrong class ambiguous.</li>
+          </ul>
+          <div class="takeaway">
+            <p><strong>Next step (Act 2A):</strong> move from <em>pixels</em> to human-meaningful <em>concepts</em>&mdash;<strong>What concepts</strong> drove $f(x)$?</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_bias_dilemma.png" alt="Spatial attribution ambiguity on biased ResNet-18 misclassifying Black Dog and White Cat" style="max-height: 390px;">
+          <p class="fig-caption">Real Grad-CAM on biased ResNet-18: even as Black Dog predicts <em>Cats</em> and White Cat predicts <em>Dogs</em>, Grad-CAM highlights the animal in both.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">ROB313 &mdash; Transition from Attribution to Concepts</span>
+        <span class="slide-num">26 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 27: Act 2A Divider -->
+    <section class="slide slide-divider" data-slide="27" data-act="Act 2A: What?" data-cite="">
+      <div class="divider-act">Act 2A · Concept-Based Explanations</div>
+      <h2>What Concepts Drove the Decision?</h2>
+      <p class="divider-question">Measure sensitivity to human concepts, build concept-bottleneck architectures, and generate semantic counterfactuals.</p>
+      <div class="fig-frame" style="align-items: flex-start;">
+        <svg viewBox="0 0 700 86" width="700" height="86" role="img" aria-label="Concept pipeline overview">
+          <rect x="4" y="14" width="180" height="58" rx="6" fill="rgba(255,255,255,0.12)" stroke="#56b4e9" stroke-width="2"/>
+          <text x="94" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Activations h(x)</text>
+          <line x1="190" y1="43" x2="245" y2="43" stroke="#56b4e9" stroke-width="2.5"/>
+          <rect x="250" y="14" width="210" height="58" rx="6" fill="#009e73" stroke="#ffffff" stroke-width="2"/>
+          <text x="355" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Concepts {v_C, c(x)}</text>
+          <line x1="466" y1="43" x2="521" y2="43" stroke="#56b4e9" stroke-width="2.5"/>
+          <rect x="526" y="14" width="170" height="58" rx="6" fill="rgba(255,255,255,0.12)" stroke="#56b4e9" stroke-width="2"/>
+          <text x="611" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Audit &amp; Edit</text>
+        </svg>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">TCAV &middot; Concept Bottlenecks &middot; CLIP &amp; Label-Free CBMs &middot; Leakage &middot; Diffusion Counterfactuals</span>
+        <span class="slide-num">27 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 28: TCAV (Acronym, Method & Directional Intuition Spelled Out) -->
+    <section class="slide" data-slide="28" data-act="Act 2A: What?" data-cite="kim2018">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2A · Post-Hoc Concept Testing</div>
+        <h2>TCAV: Testing Sensitivity to Concepts on Frozen Layers</h2>
+      </div>
+      <div class="slide-body stack">
+        <p><strong>TCAV</strong> (<em>Testing with Concept Activation Vectors</em>) audits a frozen network without retraining: (1) freeze layer $\ell$ and fit a linear classifier on $h^{(\ell)}(x)$ separating concept photos (e.g., <code>white</code>) from random negatives to get normal vector <strong>CAV $v_C$</strong>; (2) test across all test images of class $t$ (here all Dogs $\mathcal{X}_{\text{Dog}}$) whether nudging $h^{(\ell)}$ toward $v_{\text{white}}$ raises logit $y^{\text{Dog}}$ (Kim et al., 2018):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_tcav_real.png" alt="Real TCAV pipeline on Biased vs Unbiased ResNet-18 layer3" style="max-height: 195px;">
+          <p class="fig-caption">Real <code>Cats_Dogs_Cars_Reduced</code> test at frozen <code>layer3</code>: shifting representations slightly toward <em>white</em> raises $y^{\text{Dog}}$ on <strong>100.0%</strong> of test Dogs in the Biased model (vs. <strong>66.7%</strong> in Unbiased; random unrelated concept &approx; 50%).</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$S_{C,t}(x) = \nabla_{h^{(\ell)}} y^t(x) \cdot v_C, \qquad \mathrm{TCAV}_C^t = \frac{|\{x \in \mathcal{X}_t : S_{C,t}(x) &gt; 0\}|}{|\mathcal{X}_t|}$$</div>
+          <p class="eq-defs">What we learn: we do <em>not</em> edit the image or model&mdash;we test whether the class decision relies systematically on the concept direction inside frozen layer $\ell$ (compared against random negative null runs).</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Kim et al. (2018), "Interpretability Beyond Feature Attribution: Quantitative Testing with Concept Activation Vectors (TCAV)", ICML</span>
+        <span class="slide-num">28 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 29: Concept Bottleneck Models (CBMs) -->
+    <section class="slide" data-slide="29" data-act="Act 2A: What?" data-cite="koh2020">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2A · Explainable by Design</div>
+        <h2>Concept Bottleneck Models (CBMs): $x \to c \to y$</h2>
+      </div>
+      <div class="slide-body">
+        <p>TCAV inspects a black box without constraining its features. <strong>Concept Bottleneck Models (CBMs)</strong> enforce an explicit concept vector $c \in \mathbb{R}^K$ mid-network so final logits depend <em>only</em> on named concepts (Koh et al., 2020):</p>
+        <div class="fig-frame" style="margin: 6px 0;">
+          <svg viewBox="0 0 1080 205" width="1080" height="205" role="img" aria-label="Concept Bottleneck Model with test-time intervention">
+            <defs><marker id="arr-cbm" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><polygon points="0 0, 9 4.5, 0 9" fill="#0b3d91"/></marker></defs>
+            <rect x="15" y="46" width="155" height="106" rx="8" fill="#eff6ff" stroke="#0072b2" stroke-width="2"/><text x="92" y="88" text-anchor="middle" font-size="18" font-weight="700" fill="#0b3d91">Image x</text><text x="92" y="114" text-anchor="middle" font-size="14" fill="#334155">(e.g. Black Dog)</text>
+            <line x1="175" y1="98" x2="245" y2="98" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-cbm)"/>
+            <text x="210" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">g(x)</text>
+            <rect x="252" y="18" width="305" height="164" rx="8" fill="#ecfdf5" stroke="#009e73" stroke-width="2.5"/>
+            <text x="404" y="46" text-anchor="middle" font-size="16" font-weight="800" fill="#009e73">Concept Bottleneck c ∈ ℝᴷ</text>
+            <text x="404" y="76" text-anchor="middle" font-size="15" fill="#1e293b">c₁ (dog snout) = 0.85</text>
+            <text x="404" y="102" text-anchor="middle" font-size="15" fill="#d55e00" font-weight="700">c₂ (white fur) = 0.91 → override 0</text>
+            <text x="404" y="128" text-anchor="middle" font-size="15" fill="#1e293b">c₃ (cat whiskers) = 0.12</text>
+            <text x="404" y="158" text-anchor="middle" font-size="13.5" fill="#475569">Test-time human intervention: cⱼ ← cⱼᵗʳᵘᵉ</text>
+            <line x1="562" y1="98" x2="642" y2="98" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-cbm)"/>
+            <text x="602" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">W c + b</text>
+            <rect x="649" y="46" width="160" height="106" rx="8" fill="#0b3d91"/><text x="729" y="90" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff">Logits ŷ</text><text x="729" y="116" text-anchor="middle" font-size="14" fill="#e2e8f0">Dog / Cat / Car</text>
+            <rect x="832" y="25" width="234" height="144" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="949" y="54" text-anchor="middle" font-size="15" font-weight="800" fill="#0b3d91">What CBMs Unlock:</text>
+            <text x="848" y="86" font-size="14.5" fill="#1e293b">1. Global audit via Wₜ,ⱼ</text>
+            <text x="848" y="114" font-size="14.5" fill="#1e293b">2. Human test-time edits</text>
+            <text x="848" y="142" font-size="14.5" fill="#1e293b">3. Exact linear credit Wₜ,ⱼcⱼ</text>
+          </svg>
+        </div>
+        <ul>
+          <li><strong>Annotation bottleneck:</strong> classic supervised CBMs require expensive per-image concept labels $\{c_j^{\text{true}}\}$ during training&mdash;Vision&ndash;Language models lift that barrier next.</li>
+        </ul>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Koh et al. (2020), "Concept Bottleneck Models", ICML</span>
+        <span class="slide-num">29 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 30: CLIP (Real Image-Text Cosine Matrix) -->
+    <section class="slide" data-slide="30" data-act="Act 2A: What?" data-cite="radford2021">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2A · Vision&ndash;Language Foundations</div>
+        <h2>CLIP: A Shared Image&ndash;Text Space Without Task Labels</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Trained via contrastive InfoNCE on 400M image&ndash;caption pairs, <strong>CLIP</strong> maps images and text prompts into a shared L2-normalized embedding space where cosine similarity scores visual concepts zero-shot (Radford et al., 2021):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_clip_example.png" alt="Real CLIP ViT-B/32 cosine similarity matrix on White Dog, Black Cat, White Car" style="max-height: 280px;">
+          <p class="fig-caption">Real frozen <code>CLIP ViT-B/32</code> cosine similarities on three dataset photos: each image matches its composite concept text strongly while <code>"white fur"</code> separates White Dog ($0.224$) from car body cues.</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$c_j(x) = \langle \hat{E}_{\text{img}}(x),\; \hat{E}_{\text{txt}}(s_j) \rangle, \qquad \hat{E}_{\text{img}}(x) = \frac{E_{\text{img}}(x)}{\|E_{\text{img}}(x)\|_2}$$</div>
+          <p class="eq-defs">Zero fine-tuning needed: typing a text prompt $s_j$ immediately creates a reusable visual concept detector across all images.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Radford et al. (2021), "Learning Transferable Visual Models From Natural Language Supervision", ICML</span>
+        <span class="slide-num">30 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 31: Label-Free / CLIP-CBMs -->
+    <section class="slide" data-slide="31" data-act="Act 2A: What?" data-cite="oikarinen2023,yang2023">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2A · Annotation-Free Concept Bottlenecks</div>
+        <h2>Label-Free / CLIP-CBMs: Concept Bottlenecks Without Labels</h2>
+      </div>
+      <div class="slide-body stack">
+        <p><strong>Removing manual concept labels:</strong> score every image zero-shot against $K$ text prompts using frozen CLIP, then train <strong>only a sparse linear head</strong> $\hat{y}=Wc(x)+b$ on top (Oikarinen et al., 2023; Yang et al., 2023):</p>
+        <div class="cols-2">
+          <div class="fig-frame">
+            <img src="../assets/fig_lfcbm_pipeline.png" alt="Label-Free CBM auto-scoring CLIP concepts on a Black Dog without labels" style="max-height: 260px;">
+            <p class="fig-caption">Zero human concept annotations: CLIP turns any image into an 8-concept vector $c(x) \in \mathbb{R}^8$.</p>
+          </div>
+          <div class="fig-frame">
+            <img src="../assets/fig_clip_cbm_weights.png" alt="Real CLIP-CBM weight matrix W exposing spurious weights and 31.2% to 98.2% recovery" style="max-height: 260px;">
+            <p class="fig-caption">On <code>Cats_Dogs_Cars_Reduced</code>, $W$ exposes <code>+1.77</code> on white; zeroing color columns jumps OOD <strong>31.2% &rarr; 98.2%</strong>!</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Oikarinen et al. (2023), "Label-Free Concept Bottleneck Models", ICLR; Yang et al. (2023), "Language in a Bottle: Language Model Guided Concept Bottlenecks for Interpretable Image Classification", CVPR</span>
+        <span class="slide-num">31 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 32: Caveat — Concept Leakage -->
+    <section class="slide" data-slide="32" data-act="Act 2A: What?" data-cite="mahinpei2021,margeloiu2021">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2A · Critical Evaluation</div>
+        <h2>Be Skeptical: Concept Leakage in Soft Bottlenecks</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <ul>
+            <li><strong>Concept leakage (Mahinpei et al., 2021):</strong> continuous bottlenecks $c_j \in \mathbb{R}$ can smuggle unlabeled task cues inside small score shifts&mdash;images sharing the <em>same</em> true concept receive shifted continuous scores.</li>
+            <li><strong>Misaligned spatial focus (Margeloiu et al., 2021):</strong> end-to-end concept predictors sometimes attend to background pixels instead of the named object part.</li>
+            <li><strong>Mitigations:</strong> train $g(x)\to c$ independently first, discretize concepts, or test interventions against randomized concept edits.</li>
+          </ul>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_concept_leakage.png" alt="Illustrative Concept Leakage example between White Dog and White Cat" style="max-height: 390px;">
+          <p class="fig-caption">Illustrative soft-bottleneck failure: both animals truly have white fur, yet a leaky concept head shifts <code>c_white</code> ($0.94$ vs. $0.61$) so downstream weights $W$ can infer species from &ldquo;white&rdquo;!</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Mahinpei et al. (2021), "Promises and Pitfalls of Black-Box Concept Learning Models", ICML Workshop; Margeloiu et al. (2021), "Do Concept Bottleneck Models Learn as Intended?", ICLR Workshop</span>
+        <span class="slide-num">32 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 33: Counterfactual Explanations & Adversarial Failure -->
+    <section class="slide" data-slide="33" data-act="Act 2A: What?" data-cite="augustin2022,jeanneret2022">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2A · Contrastive &amp; Recourse XAI</div>
+        <h2>Counterfactuals: Why Naive Pixel Optimization Fails</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Attribution asks <em>&ldquo;which regions matter for Dog?&rdquo;</em>; a <strong>Counterfactual Explanation</strong> answers the contrastive question: <em>&ldquo;What minimal semantic change flips $f(x)$ from <strong>Dog</strong> to <strong>Cat</strong>?&rdquo;</em></p>
+        <div class="fig-frame">
+          <img src="../assets/fig_adv_example.png" alt="Real L2 minimal adversarial perturbation flipping ResNet-50 boxer to kelpie" style="max-height: 235px;">
+          <p class="fig-caption">Real ResNet-50 failure when optimizing directly in pixel space ($\min \|\delta\|_2$ s.t. $f(x+\delta)=t'$): tiny imperceptible noise flips <em>boxer (57.1%)</em> &rarr; <em>kelpie (100.0%)</em>&mdash;an <strong>adversarial example</strong>, useless to humans!</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$x_{\text{CF}} = \arg\min_{\tilde{x} \in \mathcal{M}_{\text{data}}} \mathrm{dist}(x, \tilde{x}) \quad \text{s.t. } f(\tilde{x}) = t_{\text{target}}$$</div>
+          <p class="eq-defs">Naive pixel optimization leaves the natural image manifold $\mathcal{M}_{\text{data}}$ along high-frequency directions; valid visual counterfactuals must remain <strong>on $\mathcal{M}_{\text{data}}$</strong>.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Augustin et al. (2022), "Diffusion Visual Counterfactual Explanations", NeurIPS; Jeanneret, Simon &amp; Jurie (2022), "Diffusion Models for Counterfactual Explanations (DiME)", ACCV</span>
+        <span class="slide-num">33 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 34: Diffusion Visual Counterfactuals (DVCE / DiME) -->
+    <section class="slide" data-slide="34" data-act="Act 2A: What?" data-cite="augustin2022,jeanneret2022">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2A · Diffusion Visual Counterfactuals</div>
+        <h2>Keeping Edits On-Manifold: Diffusion Counterfactuals (DVCE)</h2>
+      </div>
+      <div class="slide-body stack">
+        <p><strong>Solution (DVCE / DiME):</strong> partially noise $x \to x_\tau$ and steer denoising toward $f(\hat{x}_0) = t_{\text{target}}$ with $\ell_1$/perceptual regularization so only class-defining parts change (Augustin et al., 2022; Jeanneret et al., 2022):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_dvce_paper.png" alt="Augustin et al. NeurIPS 2022 Fig 1 showing chimpanzee-to-gorilla and retriever DVCE edits" style="max-height: 215px;">
+          <p class="fig-caption">Examples from Augustin et al. (NeurIPS 2022): unlike adversarial noise, diffusion guidance preserves pose and background while reshaping snout, brow, and ears to flip class prediction cleanly.</p>
+        </div>
+        <div class="cols-2">
+          <div class="takeaway" style="padding: 9px 14px;">
+            <p><strong>Diagnostic power:</strong> reveals whether $f$ separates classes using true anatomy or spurious scene context (e.g., changing grass color instead of animal).</p>
+          </div>
+          <div class="warn-box" style="padding: 9px 14px;">
+            <p><strong>Cost &amp; prior limit:</strong> requires iterative diffusion steps and a strong generative prior matched to the classifier's domain.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Augustin et al. (2022), "Diffusion Visual Counterfactual Explanations", NeurIPS; Jeanneret, Simon &amp; Jurie (2022), "Diffusion Models for Counterfactual Explanations (DiME)", ACCV</span>
+        <span class="slide-num">34 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 35: Act 2B Divider -->
+    <section class="slide slide-divider" data-slide="35" data-act="Act 2B: How?" data-cite="">
+      <div class="divider-act">Act 2B · Mechanistic Interpretability</div>
+      <h2>How Is the Computation Implemented Internally?</h2>
+      <p class="divider-question">Reverse-engineer representations into sparse directions, causal circuits, and editable weight-level mechanisms.</p>
+      <div class="fig-frame" style="align-items: flex-start;">
+        <svg viewBox="0 0 700 86" width="700" height="86" role="img" aria-label="Mechanistic interpretability pipeline">
+          <rect x="4" y="14" width="195" height="58" rx="6" fill="rgba(255,255,255,0.12)" stroke="#56b4e9" stroke-width="2"/>
+          <text x="101" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Dense Vector h ∈ ℝᴰ</text>
+          <line x1="205" y1="43" x2="260" y2="43" stroke="#56b4e9" stroke-width="2.5"/>
+          <rect x="265" y="14" width="195" height="58" rx="6" fill="#d55e00" stroke="#ffffff" stroke-width="2"/>
+          <text x="362" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Directions dⱼ &amp; Heads</text>
+          <line x1="466" y1="43" x2="521" y2="43" stroke="#56b4e9" stroke-width="2.5"/>
+          <rect x="526" y="14" width="170" height="58" rx="6" fill="rgba(255,255,255,0.12)" stroke="#56b4e9" stroke-width="2"/>
+          <text x="611" y="49" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">Patch &amp; Steer</text>
+        </svg>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Feature Viz &middot; Superposition &middot; SAEs &middot; ViT TextSpan &middot; Patching &amp; Steering</span>
+        <span class="slide-num">35 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 36: Feature Visualization & Network Dissection -->
+    <section class="slide" data-slide="36" data-act="Act 2B: How?" data-cite="olah2017,cammarata2020,bau2017">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Classical Neuron Inspection</div>
+        <h2>Inspecting Individual Neurons: Feature Viz &amp; Dissection</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Two classic ways to ask <em>what a single unit $u$ computes</em> inside a CNN (Olah et al., 2017; Cammarata et al., 2020; Bau et al., 2017):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_olah_featviz.png" alt="Olah et al. 2017 Feature Visualization hierarchy across CNN layers" style="max-height: 265px;">
+          <p class="fig-caption">Olah et al. (Distill 2017): regularized gradient ascent $\max_x h_u(x) - \mathcal{R}(x)$ reveals a hierarchy from edges &amp; textures to curves, dog faces, and objects.</p>
+        </div>
+        <div class="cols-2">
+          <div class="takeaway" style="padding: 9px 14px;">
+            <p><strong>Feature Visualization:</strong> synthesize an idealized image $x^*$ maximizing unit $u$ with jitter/frequency regularization $\mathcal{R}(x)$.</p>
+          </div>
+          <div class="takeaway" style="padding: 9px 14px;">
+            <p><strong>Network Dissection (Bau et al., 2017):</strong> align real dataset concept masks with unit activations by Intersection-over-Union ($\mathrm{IoU} &gt; 0.04$).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Olah, Mordvintsev &amp; Schubert (2017), "Feature Visualization", Distill; Cammarata et al. (2020), "Curve Detectors", Distill; Bau et al. (2017), "Network Dissection: Quantifying Interpretability of Deep Visual Representations", CVPR</span>
+        <span class="slide-num">36 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 37: Polysemanticity -->
+    <section class="slide" data-slide="37" data-act="Act 2B: How?" data-cite="olah2020,elhage2022">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Why Neurons Break Down</div>
+        <h2>Polysemanticity: One Neuron, Multiple Unrelated Concepts</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Deep neurons often fire strongly on <strong>completely unrelated concepts</strong>&mdash;so neuron $u$ is <em>not</em> the fundamental unit of meaning (Olah et al., 2020; Elhage et al., 2022):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_polysemantic_real.png" alt="InceptionV1 mixed3b unit 372 firing maximally on cat faces, cat legs, and car fronts" style="max-height: 280px;">
+          <p class="fig-caption">Real neuron from <em>InceptionV1</em> (<code>mixed3b</code>, unit 372; Olah et al., Distill 2020): this single channel responds strongly to <strong>cat faces</strong>, <strong>cat legs</strong>, and <strong>fronts of cars</strong>!</p>
+        </div>
+        <div class="warn-box" style="padding: 9px 14px;">
+          <p><strong>Consequence:</strong> if unit 372 fires on both cats and cars, pruning or steering that neuron affects unrelated classes simultaneously. <em>Why does a network pack unrelated concepts onto one neuron?</em> &rarr; <strong>Superposition</strong>.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Olah et al. (2020), "Zoom In: An Introduction to Circuits", Distill; Elhage et al. (2022), "Toy Models of Superposition", Transformer Circuits Thread</span>
+        <span class="slide-num">37 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 38: Superposition Interactive (#5) -->
+    <section class="slide" data-slide="38" data-act="Act 2B: How?" data-cite="elhage2022">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Geometry of Capacity</div>
+        <h2>The Superposition Hypothesis: Packing $M &gt; D$ Features</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <ul>
+            <li><strong>More concepts than axes:</strong> $\mathbb{R}^D$ holds only $D$ orthogonal coordinates, yet can pack $\sim \exp(\epsilon^2 D)$ <em>almost-orthogonal</em> directions ($|\langle d_i,d_j\rangle|\le \epsilon$) (Elhage et al., 2022).</li>
+            <li><strong>How ReLU suppresses cross-talk:</strong> in a pentagon, neighbor cosine is $\cos 72^\circ \approx 0.31$. When concept 1 fires alone, concept 2 receives $+0.31$; a negative bias $b=-0.35$ yields $\text{ReLU}(0.31-0.35)=0$, erasing interference when features are <strong>sparse</strong>!</li>
+          </ul>
+          <div class="takeaway">
+            <p id="sup-readout" class="screen-only">5 sparse features pack into a symmetric pentagon; interference rarely triggers.</p>
+            <p class="print-only">Dense features ($S=0$) drop 3 of 5 features; sparse features ($S=0.92$) pack cleanly into a regular pentagon.</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="screen-only stack">
+            <div class="interactive-bar" role="group" aria-label="2D Superposition presets">
+              <button class="preset-btn" data-sup-preset="m2_dense">1. M=2 Dense</button>
+              <button class="preset-btn" data-sup-preset="m5_dense">2. M=5 Dense</button>
+              <button class="preset-btn active" data-sup-preset="m5_sparse">3. M=5 Pentagon</button>
+              <button class="preset-btn" data-sup-preset="m6_sparse">4. M=6 Hexagon</button>
+            </div>
+            <div class="fig-frame">
+              <svg id="sup-svg" viewBox="0 0 360 295" width="360" height="295" role="img" aria-label="2D Superposition vector packing"></svg>
+              <p class="fig-caption">2D packing geometry: sparse features self-organize into symmetric polygons with bounded overlap.</p>
+            </div>
+          </div>
+          <div class="print-only fig-frame">
+            <img src="../assets/fig_superposition_2d.png" alt="PyTorch Toy 2D Superposition dense vs sparse pentagon" style="max-height: 375px;">
+            <p class="fig-caption">PyTorch toy model ($D=2, M=5$): dense ($S=0$) drops features; sparse ($S=0.92$) forms a regular pentagon.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Elhage et al. (2022), "Toy Models of Superposition", Transformer Circuits Thread</span>
+        <span class="slide-num">38 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 39: Linear Representation Hypothesis -->
+    <section class="slide" data-slide="39" data-act="Act 2B: How?" data-cite="kim2018,elhage2022">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Foundational Assumption</div>
+        <h2>The Linear Representation Hypothesis</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <div class="eq-box" style="padding: 12px 16px;">
+            <div class="eq-main">$$h(x) \approx b + \sum_{j=1}^{M} z_j(x)\, d_j$$</div>
+            <p class="eq-defs">$h(x), d_j \in \mathbb{R}^D$ ($M \gg D$): activation vector and unit concept direction ($z_j(x) \ge 0$ sparse amplitude, $\|z\|_0 \ll M$)&mdash;distinct from head weights $W$.</p>
+          </div>
+          <ul>
+            <li><strong>Key unification:</strong> concepts live along <em>directions</em> $d_j$ in activation space $\mathbb{R}^D$, rather than along the axis-aligned coordinates of individual neurons.</li>
+            <li><strong>Bridge from TCAV:</strong> TCAV fits <em>one</em> supervised direction $v_C$ using labeled images; sparse dictionary learning discovers all $M$ directions $\{d_j\}_{j=1}^M$ <strong>automatically without labels</strong>.</li>
+          </ul>
+        </div>
+        <div class="fig-frame">
+          <svg viewBox="0 0 430 310" width="430" height="310" role="img" aria-label="Neurons vs linear directions bridge">
+            <defs><marker id="arr-lin" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><polygon points="0 0, 9 4.5, 0 9" fill="#0072b2"/></marker></defs>
+            <line x1="65" y1="265" x2="395" y2="265" stroke="#94a3b8" stroke-width="2"/><text x="395" y="288" text-anchor="end" font-size="13" fill="#64748b">Neuron 1 axis</text>
+            <line x1="65" y1="265" x2="65" y2="28" stroke="#94a3b8" stroke-width="2"/><text x="20" y="38" font-size="13" fill="#64748b">Neuron 2</text>
+            <line x1="65" y1="265" x2="310" y2="62" stroke="#0072b2" stroke-width="3.5" marker-end="url(#arr-lin)"/><text x="295" y="48" font-size="14.5" font-weight="800" fill="#0072b2">d₁ (snout)</text>
+            <line x1="65" y1="265" x2="375" y2="175" stroke="#009e73" stroke-width="3.5" marker-end="url(#arr-lin)"/><text x="355" y="160" text-anchor="end" font-size="14.5" font-weight="800" fill="#009e73">d₂ (white fur)</text>
+            <line x1="65" y1="265" x2="155" y2="42" stroke="#d55e00" stroke-width="3.5" marker-end="url(#arr-lin)"/><text x="165" y="54" font-size="14.5" font-weight="800" fill="#d55e00">d₃ (wheel)</text>
+            <rect x="108" y="208" width="280" height="40" rx="6" fill="#eff6ff" stroke="#cbd5e1"/><text x="248" y="233" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Features = directions dⱼ (not axes!)</text>
+          </svg>
+          <p class="fig-caption">Why rotating the neuron basis breaks neuron-by-neuron reading, yet linear directions $\{d_j\}$ remain invariant.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Kim et al. (2018), "Interpretability Beyond Feature Attribution: Quantitative Testing with Concept Activation Vectors (TCAV)", ICML; Elhage et al. (2022), "Toy Models of Superposition", Transformer Circuits Thread</span>
+        <span class="slide-num">39 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 40: Sparse Autoencoders I -->
+    <section class="slide" data-slide="40" data-act="Act 2B: How?" data-cite="bricken2023,cunningham2024,gao2025">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Unsupervised Dictionary Learning</div>
+        <h2>Sparse Autoencoders (I): How SAEs Discover Features</h2>
+      </div>
+      <div class="slide-body cols-2-text-wide">
+        <div class="stack" style="gap: 8px;">
+          <p>Developed in LLMs first: freeze base weights, collect residual vectors $h \in \mathbb{R}^D$, and train an overcomplete ($M \gg D$) sparse autoencoder (Bricken et al., 2023; Cunningham et al., 2024; Gao et al., 2025):</p>
+          <div class="eq-box" style="padding: 6px 14px;">
+            <div class="eq-main">$$z = \mathrm{ReLU}\!\left(W_{\text{enc}}(h - b_{\text{dec}}) + b_{\text{enc}}\right), \qquad \hat{h} = \sum_{j=1}^M z_j d_j + b_{\text{dec}}$$</div>
+            <div class="eq-main">$$\mathcal{L}(h) = \|h - \hat{h}\|_2^2 + \lambda \|z\|_1 \quad \big(\|d_j\|_2 = 1\big)$$</div>
+            <p class="eq-defs">Unit-norm $\|d_j\|_2=1$ avoids scaling collapse; Top-$k$ SAEs keep top-$k$ latents directly ($\lambda=0$).</p>
+          </div>
+          <ul>
+            <li><strong>Naming latents:</strong> unsupervised training; humans or VLMs label latent $j$ from top-activating inputs (e.g., Golden Gate Bridge, Python).</li>
+            <li><strong>Drawbacks:</strong> cleaner than raw neurons, yet <strong>not strictly monosemantic</strong> (feature splitting, absorption, residual polysemanticity).</li>
+          </ul>
+        </div>
+        <div class="fig-frame">
+          <svg viewBox="0 0 460 315" width="460" height="315" style="max-height: 295px; width: auto;" role="img" aria-label="SAE architecture plugged onto frozen residual stream">
+            <rect x="16" y="14" width="428" height="46" rx="7" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+            <text x="230" y="34" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Plug-in Point: Frozen Model Residual Stream h(x) ∈ ℝᴰ</text>
+            <text x="230" y="51" text-anchor="middle" font-size="12.5" fill="#475569">Base model weights stay frozen — only the sidecar SAE trains</text>
+
+            <rect x="18" y="128" width="84" height="92" rx="6" fill="#eff6ff" stroke="#0072b2" stroke-width="2"/><text x="60" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3d91">h ∈ ℝᴰ</text><text x="60" y="192" text-anchor="middle" font-size="12.5" fill="#475569">dense</text>
+            <line x1="106" y1="174" x2="150" y2="96" stroke="#475569" stroke-width="2"/><line x1="106" y1="174" x2="150" y2="252" stroke="#475569" stroke-width="2"/>
+            <text x="116" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">W_enc</text>
+
+            <rect x="154" y="76" width="152" height="204" rx="8" fill="#ecfdf5" stroke="#009e73" stroke-width="2.5"/>
+            <text x="230" y="100" text-anchor="middle" font-size="14.5" font-weight="800" fill="#009e73">Sparse z ∈ ℝᴹ</text>
+            <text x="230" y="118" text-anchor="middle" font-size="12" fill="#334155">(M ≫ D, Top-k active)</text>
+            <rect x="176" y="132" width="108" height="22" rx="4" fill="#e2e8f0"/><rect x="176" y="160" width="108" height="22" rx="4" fill="#009e73"/><text x="230" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">latent 42: bridge</text>
+            <rect x="176" y="188" width="108" height="22" rx="4" fill="#e2e8f0"/><rect x="176" y="216" width="108" height="22" rx="4" fill="#e69f00"/><text x="230" y="232" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">latent 901: code</text>
+            <rect x="176" y="244" width="108" height="22" rx="4" fill="#e2e8f0"/>
+
+            <line x1="310" y1="96" x2="354" y2="174" stroke="#475569" stroke-width="2"/><line x1="310" y1="252" x2="354" y2="174" stroke="#475569" stroke-width="2"/>
+            <text x="342" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">dⱼ cols</text>
+            <rect x="358" y="128" width="86" height="92" rx="6" fill="#eff6ff" stroke="#0072b2" stroke-width="2"/><text x="401" y="170" text-anchor="middle" font-size="16" font-weight="700" fill="#0b3d91">ĥ ∈ ℝᴰ</text><text x="401" y="192" text-anchor="middle" font-size="12.5" fill="#475569">reconstr.</text>
+            <text x="230" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="#d55e00">Top-activating inputs post-hoc name each latent j</text>
+          </svg>
+          <p class="fig-caption">Columns $d_j$ of decoder $W_{\text{dec}}$ form the learned concept dictionary; latents are labeled via top-activating examples.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Bricken et al. (2023), "Towards Monosemanticity: Decomposing Language Models with Dictionary Learning", Transformer Circuits Thread; Cunningham et al. (2024), "Sparse Autoencoders Find Highly Interpretable Features in Language Models", ICLR; Gao et al. (2025), "Scaling and Evaluating Sparse Autoencoders", ICLR</span>
+        <span class="slide-num">40 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 41: Vision PatchSAE + Direct SAE Steering -->
+    <section class="slide" data-slide="41" data-act="Act 2B: How?" data-cite="lim2025,joseph2025">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Vision Dictionary Learning &amp; Steering</div>
+        <h2>Vision SAEs: PatchSAE Spatial Maps &amp; Latent Steering</h2>
+      </div>
+      <div class="slide-body stack" style="gap: 10px;">
+        <p><strong>Adapting SAEs to Vision (PatchSAE):</strong> attach an SAE ($L_1$ or Top-$k$) onto intermediate ViT <strong>spatial patch tokens</strong> $h_p^{(\ell)}$ to obtain localized concept masks without labels&mdash;and enable <strong>direct latent steering</strong> (Lim et al., 2025; Joseph et al., 2025):</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_patchsae_paper.png" alt="Lim et al. ICLR 2025 Fig 2 showing localized PatchSAE spatial concept maps" style="max-height: 215px; width: auto;">
+          <p class="fig-caption">PatchSAE masks (Lim et al., ICLR 2025): individual sparse latents activate selectively on semantic object parts across image patches.</p>
+        </div>
+        <div class="fig-frame">
+          <svg viewBox="0 0 1080 126" width="1080" height="126" style="max-height: 124px; width: auto;" role="img" aria-label="Where PatchSAE plugs in and direct latent steering">
+            <defs><marker id="arr-steer" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" fill="#0b3d91"/></marker></defs>
+            <rect x="14" y="18" width="152" height="84" rx="8" fill="#eff6ff" stroke="#0072b2" stroke-width="2"/>
+            <text x="90" y="50" text-anchor="middle" font-size="15" font-weight="800" fill="#0b3d91">ViT Block ℓ</text>
+            <text x="90" y="75" text-anchor="middle" font-size="13.5" fill="#334155">Patch tokens hₚ⁽ℓ⁾</text>
+
+            <line x1="170" y1="60" x2="208" y2="60" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-steer)"/>
+
+            <rect x="212" y="12" width="192" height="96" rx="8" fill="#ecfdf5" stroke="#009e73" stroke-width="2"/>
+            <text x="308" y="39" text-anchor="middle" font-size="15" font-weight="800" fill="#009e73">SAE Latent Edit</text>
+            <text x="308" y="65" text-anchor="middle" font-size="14.5" font-weight="700" fill="#d55e00">zⱼ ← zⱼ + α</text>
+            <text x="308" y="90" text-anchor="middle" font-size="12.5" fill="#475569">(or clamp z_color = 0)</text>
+
+            <line x1="408" y1="60" x2="446" y2="60" stroke="#0b3d91" stroke-width="2.5" marker-end="url(#arr-steer)"/>
+
+            <rect x="450" y="18" width="118" height="84" rx="8" fill="#0b3d91"/>
+            <text x="509" y="50" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff">ViT ℓ+1..</text>
+            <text x="509" y="75" text-anchor="middle" font-size="13.5" fill="#e2e8f0">Steered ŷ</text>
+
+            <rect x="592" y="10" width="474" height="106" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+            <text x="829" y="36" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0b3d91">Direct Residual-Stream Intervention</text>
+            <text x="829" y="68" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">h′ = h + α · dⱼ   (or   ĥ′ = ĥ − z_spurious · d_spurious)</text>
+            <text x="829" y="97" text-anchor="middle" font-size="13" fill="#475569">Adding or clamping latent vector dⱼ steers predictions causally</text>
+          </svg>
+          <p class="fig-caption">Plug-in on intermediate ViT tokens enables both spatial localization and causal steering (Joseph et al., 2025).</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Lim et al. (2025), "Sparse Autoencoders Reveal Selective Remapping of Visual Concepts During Adaptation (PatchSAE)", ICLR; Joseph et al. (2025), "Steering CLIP's Vision Transformer with Sparse Autoencoders", CVPR Workshop (MIV)</span>
+        <span class="slide-num">41 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 42: TextSpan I -->
+    <section class="slide" data-slide="42" data-act="Act 2B: How?" data-cite="gandelsman2024">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Structural ViT Decomposition</div>
+        <h2>Inside CLIP ViTs (I): Additive Residual Stream Decomposition</h2>
+      </div>
+      <div class="slide-body cols-2-text-wide">
+        <div class="stack">
+          <p>Each ViT attention head transforms the intermediate state $h^{(\ell-1)}$ and adds its update back into the residual highway. Summing across all layers expresses CLIP's image embedding $E_{\text{img}}(x)$ as an <strong>exact linear sum</strong> of saved intermediate outputs (Gandelsman et al., 2024):</p>
+          <div class="eq-box" style="padding: 9px 14px;">
+            <div class="eq-main">$$h^{(\ell)} = h^{(\ell-1)} + \sum_{m=1}^{H} \text{Head}_{\ell,m}\!\left(h^{(\ell-1)}\right) + \text{MLP}_\ell\!\left(\tilde{h}^{(\ell)}\right)$$</div>
+            <div class="eq-main">$$E_{\text{img}}(x) = P_{\text{vis}}\!\left(h^{(0)}_{[\text{CLS}]} + \sum_{\ell,m} c_{\ell,m}(x) + \sum_{\ell} \text{MLP}_\ell\!\left(\tilde{h}^{(\ell)}\right)\right)$$</div>
+            <p class="eq-defs">$\tilde{h}^{(\ell)}$: post-attention state; $c_{\ell,m}(x)$: saved head output on $[\text{CLS}]$; $P_{\text{vis}} \in \mathbb{R}^{512\times 768}$: CLIP's linear visual projection (folding final LayerNorm) into shared 512-D space.</p>
+          </div>
+          <p>Because $P_{\text{vis}}$ is linear, it distributes inside the sum so $P_{\text{vis}}\, c_{\ell,m}(x)$ sits directly in text space and can be scored by dot product with text embeddings.</p>
+        </div>
+        <div class="fig-frame">
+          <svg viewBox="0 0 430 315" width="430" height="315" style="max-height: 295px; width: auto;" role="img" aria-label="Additive ViT residual highway with intermediate inputs">
+            <defs><marker id="arr-ts" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><polygon points="0 0, 8 4, 0 8" fill="#0b3d91"/></marker></defs>
+            <line x1="72" y1="30" x2="72" y2="275" stroke="#0b3d91" stroke-width="5"/>
+            <text x="72" y="20" text-anchor="middle" font-size="14" font-weight="800" fill="#0b3d91">Residual Stream h(x)</text>
+
+            <rect x="20" y="34" width="104" height="32" rx="5" fill="#eff6ff" stroke="#0072b2"/><text x="72" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="#0b3d91">h⁽⁰⁾([CLS])</text>
+
+            <path d="M 72 86 Q 112 86, 128 86" stroke="#64748b" stroke-width="2" marker-end="url(#arr-ts)"/>
+            <rect x="134" y="68" width="276" height="44" rx="6" fill="#ecfdf5" stroke="#009e73" stroke-width="2"/>
+            <text x="272" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#009e73">Block ℓ−1: heads read h⁽ℓ⁻²⁾ → add Δh</text>
+            <text x="272" y="104" text-anchor="middle" font-size="11.5" fill="#334155">Produces intermediate state h⁽ℓ⁻¹⁾</text>
+
+            <path d="M 72 152 Q 112 152, 128 152" stroke="#64748b" stroke-width="2" marker-end="url(#arr-ts)"/>
+            <rect x="134" y="130" width="276" height="58" rx="6" fill="#fffbeb" stroke="#d55e00" stroke-width="2"/>
+            <text x="272" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#d55e00">Block ℓ: Head(ℓ,m) reads h⁽ℓ⁻¹⁾</text>
+            <text x="272" y="172" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Outputs c_(ℓ,m) added to stream</text>
+
+            <rect x="20" y="218" width="390" height="72" rx="8" fill="#0b3d91"/>
+            <text x="215" y="246" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">Output = h⁽⁰⁾ + Σ intermediate c_(ℓ,m) + Σ MLPs</text>
+            <text x="215" y="270" text-anchor="middle" font-size="12" fill="#e2e8f0">Save c_(ℓ,m) on forward pass → project P_vis c_(ℓ,m) onto text</text>
+          </svg>
+          <p class="fig-caption">Heads operate nonlinearly on intermediate states $h^{(\ell-1)}$, while their saved outputs $c_{\ell,m}$ sum linearly into $E_{\text{img}}(x)$.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Gandelsman, Efros &amp; Steinhardt (2024), "Interpreting CLIP's Image Representation via Text-Based Decomposition", ICLR</span>
+        <span class="slide-num">42 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 43: TextSpan II — Real CLIP Head Decomposition Results -->
+    <section class="slide" data-slide="43" data-act="Act 2B: How?" data-cite="gandelsman2024">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Structural ViT Decomposition</div>
+        <h2>TextSpan (II): Inspecting Real CLIP Head Roles via Text</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>Following <strong>TextSpan</strong> (Gandelsman et al., 2024), we hook late attention heads in frozen <code>CLIP ViT-B/32</code> across <code>Cats_Dogs_Cars_Reduced</code> and project each head output $P_{\text{vis}}\, c_{\ell,m}(x)$ onto candidate text prompts:</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_textspan_real.png" alt="Real CLIP ViT-B/32 head projections onto text prompts with top-activating dataset images" style="max-height: 270px;">
+          <p class="fig-caption">Real <code>CLIP ViT-B/32</code> late-layer heads ranked by projection variance onto text prompts (e.g., <em>"white color"</em>, <em>"cat ears"</em>, <em>"headlights"</em>): distinct heads specialize cleanly into color, animal-part, and vehicle-part detectors!</p>
+        </div>
+        <div class="cols-2">
+          <div class="takeaway" style="padding: 9px 14px;">
+            <p><strong>Specialized roles:</strong> late ViT blocks partition cleanly into interpretable concepts (separating <em>color</em> heads from <em>object</em> heads).</p>
+          </div>
+          <div class="warn-box" style="padding: 9px 14px;">
+            <p><strong>Correlation limit:</strong> strong text alignment shows what a head <em>represents</em>, not yet whether swapping it changes downstream predictions.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Gandelsman, Efros &amp; Steinhardt (2024), "Interpreting CLIP's Image Representation via Text-Based Decomposition", ICLR</span>
+        <span class="slide-num">43 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 44: Activation Patching Interactive (#6) -->
+    <section class="slide" data-slide="44" data-act="Act 2B: How?" data-cite="vig2020,meng2022,zhang2024">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Causal Verification</div>
+        <h2>Correlation vs. Causality: Activation Patching</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack" style="gap: 10px;">
+          <div class="step-list" style="gap: 8px;">
+            <div class="step-item"><span class="step-badge">1</span><p><strong>Counterfactual inputs:</strong> clean photo $x_{\text{clean}}$ (White Dog &rarr; <em>Dog</em>) vs. corrupted $x_{\text{corr}}$ (Black Dog &rarr; <em>Cat?</em> on a color-biased model).</p></div>
+            <div class="step-item"><span class="step-badge">2</span><p><strong>Residual swap:</strong> in the $x_{\text{corr}}$ pass, overwrite a component's residual output&mdash;head vector $c_{\ell,m}$ (or $QK^\top$) or MLP vector $m_\ell$&mdash;with its value from $x_{\text{clean}}$ (Vig et al., 2020; Meng et al., 2022; Zhang &amp; Nanda, 2024).</p></div>
+          </div>
+          <div class="warn-box" style="padding: 7px 12px;">
+            <p><strong>Sufficiency vs. Necessity:</strong> restoring clean $c_{\ell,m}$ into $x_{\text{corr}}$ proves <strong>causal sufficiency</strong>; ablating it in $x_{\text{clean}}$ tests <strong>causal necessity</strong>.</p>
+          </div>
+          <div class="takeaway" style="padding: 7px 12px;">
+            <p id="patch-readout" class="screen-only">Patch Color Head from clean White Dog run: P(Dog) jumps 0.12 &rarr; 0.89 (causally sufficient: restoring white-fur signal alone flips the biased decision).</p>
+            <p class="print-only">Restoring the Color Head output alone flips P(Dog) from 0.12 &rarr; 0.89 (causally sufficient), unlike passive MLPs.</p>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="screen-only interactive-bar" role="group" aria-label="Activation patching presets">
+            <button class="preset-btn" data-patch-mode="none">1. No Patch</button>
+            <button class="preset-btn" data-patch-mode="mlp">2. Patch MLP</button>
+            <button class="preset-btn active" data-patch-mode="shape">3. Patch Color Head</button>
+          </div>
+          <div class="fig-frame">
+            <svg viewBox="0 0 470 305" width="470" height="305" role="img" aria-label="Activation patching causal swap flow with dog photos">
+              <image href="../assets/thumb_white_dog.png" x="14" y="16" width="56" height="56"/>
+              <rect x="74" y="16" width="128" height="56" rx="6" fill="#ecfdf5" stroke="#009e73" stroke-width="2"/><text x="138" y="40" text-anchor="middle" font-size="13.5" font-weight="700" fill="#009e73">Clean x_clean</text><text x="138" y="60" text-anchor="middle" font-size="12.5" fill="#334155">White Dog → Dog</text>
+
+              <image href="../assets/thumb_black_dog.png" x="14" y="148" width="56" height="56"/>
+              <rect x="74" y="148" width="128" height="56" rx="6" fill="#fef2f2" stroke="#d55e00" stroke-width="2"/><text x="138" y="172" text-anchor="middle" font-size="13.5" font-weight="700" fill="#d55e00">Corrupted x_corr</text><text x="138" y="192" text-anchor="middle" font-size="12.5" fill="#334155">Black Dog → Cat?</text>
+
+              <rect x="220" y="24" width="112" height="38" rx="5" fill="#f8fafc" stroke="#009e73"/><text x="276" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#009e73">c_color(clean)</text>
+              <rect x="346" y="24" width="112" height="38" rx="5" fill="#f8fafc" stroke="#e69f00"/><text x="402" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">m_mlp(clean)</text>
+              <line id="wire-shape" x1="276" y1="64" x2="276" y2="152" stroke="#009e73" stroke-width="4"/>
+              <line id="wire-mlp" x1="402" y1="64" x2="402" y2="152" stroke="#cbd5e1" stroke-width="2"/>
+              <rect x="220" y="156" width="112" height="40" rx="5" fill="#eff6ff" stroke="#0b3d91" stroke-width="1.8"/><text x="276" y="181" text-anchor="middle" font-size="13" font-weight="700" fill="#0b3d91">Color Head</text>
+              <rect x="346" y="156" width="112" height="40" rx="5" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/><text x="402" y="181" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">Mid MLP</text>
+              <text x="16" y="246" font-size="14" font-weight="700" fill="#0072b2" id="patch-lbl-dog">P(Dog) = 0.89</text>
+              <rect x="145" y="231" width="240" height="20" rx="4" fill="#e2e8f0"/><rect id="patch-bar-dog" x="145" y="231" width="214" height="20" rx="4" fill="#0072b2"/>
+              <text x="16" y="278" font-size="14" font-weight="700" fill="#d55e00" id="patch-lbl-cat">P(Cat) = 0.11</text>
+              <rect x="145" y="263" width="240" height="20" rx="4" fill="#e2e8f0"/><rect id="patch-bar-cat" x="145" y="263" width="26" height="20" rx="4" fill="#d55e00"/>
+            </svg>
+            <p class="fig-caption">Illustrative clean-to-corrupted swap: restoring the spurious Color Head tests whether white-fur routing suffices to flip the biased decision.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Vig et al. (2020), "Investigating Gender Bias in Language Models Using Causal Mediation Analysis", NeurIPS; Meng et al. (2022), "Locating and Editing Factual Associations in GPT", NeurIPS; Zhang &amp; Nanda (2024), "Towards Best Practices of Activation Patching in Language Models", ICLR</span>
+        <span class="slide-num">44 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 45: Representation Steering & Linear Concept Erasure Geometry -->
+    <section class="slide" data-slide="45" data-act="Act 2B: How?" data-cite="gandelsman2024,joseph2025">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Geometric Concept Editing</div>
+        <h2>Representation Steering &amp; Orthogonal Concept Erasure</h2>
+      </div>
+      <div class="slide-body stack">
+        <p>If fur color sits along a unit vector $v_{\text{color}} \in \mathbb{R}^D$ ($\|v_{\text{color}}\|_2=1$), linear classifiers tilt diagonally by color. Projecting orthogonal to $v_{\text{color}}$ erases color while preserving species separation:</p>
+        <div class="fig-frame">
+          <img src="../assets/fig_steering_geometry.png" alt="Geometric view before and after orthogonal projection erasing color direction" style="max-height: 270px;">
+          <p class="fig-caption">Left: White/Black Dogs and Cats separated along a diagonal spurious color-species boundary. Right: projecting out $v_{\text{color}}$ aligns White Dog with Black Dog vertically.</p>
+        </div>
+        <div class="eq-box" style="padding: 8px 16px;">
+          <div class="eq-main">$$h'(x) = h(x) - \langle h(x), v_{\text{color}} \rangle\, v_{\text{color}} \quad (\text{Concept Erasure}), \qquad h'(x) = h(x) + \alpha\, d_j \quad (\text{Concept Steering})$$</div>
+          <p class="eq-defs">Same geometry unifies CLIP-CBM concept intervention ($c_j \leftarrow 0$) and SAE latent steering ($z_j \leftarrow z_j + \alpha$): both add or remove linear directions inside activation space.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Gandelsman, Efros &amp; Steinhardt (2024), "Interpreting CLIP's Image Representation via Text-Based Decomposition", ICLR; Joseph et al. (2025), "Steering CLIP's Vision Transformer with Sparse Autoencoders", CVPR Workshop (MIV)</span>
+        <span class="slide-num">45 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 46: Steering in Action (Clear Probe + Balanced Color Probe Explanation) -->
+    <section class="slide" data-slide="46" data-act="Act 2B: How?" data-cite="gandelsman2024,joseph2025">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Quantitative Debiasing</div>
+        <h2>Steering in Action: Erasing Spurious Color Without Retraining</h2>
+      </div>
+      <div class="slide-body cols-2-vis-wide">
+        <div class="stack">
+          <ul>
+            <li><strong>Biased species classifier:</strong> train a linear species probe (<code>Dog / Cat / Car</code>) on frozen ResNet-18 features $h(x)$ using <em>White Dogs</em>, <em>Black Cats</em>, and both-color <em>Cars</em>&mdash;the probe boundary aligns with color ($\cos = 0.64$).</li>
+            <li><strong>Estimating $v_{\text{color}}$:</strong> here we normalize $v_{\text{color}} = \frac{\mu_{\text{white}} - \mu_{\text{black}}}{\|\mu_{\text{white}} - \mu_{\text{black}}\|_2}$ on a small held-out subset with balanced species &amp; color labels so species cancels. Without subgroup labels, use external color photos (TCAV), a CLIP text vector, or an SAE latent.</li>
+          </ul>
+          <div class="takeaway">
+            <p><strong>Zero retraining:</strong> orthogonal projection $h' = h - \langle h, v_{\text{color}} \rangle v_{\text{color}}$ lifts OOD species accuracy from <strong>52.3% &rarr; 96.3%</strong> (matching <code>98.2%</code> CLIP-CBM intervention).</p>
+          </div>
+        </div>
+        <div class="fig-frame">
+          <img src="../assets/fig_steering_erasure.png" alt="Real OOD debiasing bar chart comparing Biased ResNet-18 species probe before and after erasure" style="max-height: 390px;">
+          <p class="fig-caption">OOD accuracy on unseen Black Dogs &amp; White Cats: geometric direction erasure debiasing matches explicit CBM intervention.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Gandelsman, Efros &amp; Steinhardt (2024), "Interpreting CLIP's Image Representation via Text-Based Decomposition", ICLR; Joseph et al. (2025), "Steering CLIP's Vision Transformer with Sparse Autoencoders", CVPR Workshop (MIV)</span>
+        <span class="slide-num">46 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 47: Open Challenges in Mechanistic Interpretability -->
+    <section class="slide" data-slide="47" data-act="Act 2B: How?" data-cite="bricken2023,gao2025">
+      <div class="slide-header">
+        <div class="slide-act-tag">Act 2B · Research Frontier</div>
+        <h2>Open Challenges in Mechanistic Interpretability</h2>
+      </div>
+      <div class="slide-body cols-2">
+        <div class="card">
+          <h3>1. Reconstruction vs. Sparsity &amp; "Dark Matter"</h3>
+          <p>Enforcing extreme sparsity ($k$-sparse Top-$k$ SAEs) leaves unexplained reconstruction error $\epsilon = h - \hat{h}$ that still matters causally (Gao et al., 2025).</p>
+        </div>
+        <div class="card">
+          <h3>2. Feature Splitting, Absorption &amp; Polysemanticity</h3>
+          <p>Scaling dictionary width $M$ splits one clean concept into hyper-specific sub-latents (e.g., <em>left-facing</em> vs. <em>right-facing</em>), and latents still retain residual polysemanticity.</p>
+        </div>
+        <div class="card">
+          <h3>3. Evaluation &amp; Auto-Interp Reliability</h3>
+          <p>Automated naming by LLMs/VLMs can hallucinate overly tidy labels; latent explanations require causal steering checks alongside top-activating galleries (Bricken et al., 2023).</p>
+        </div>
+        <div class="card">
+          <h3>4. From Directions to Full Vision Circuits</h3>
+          <p>Finding concepts at one layer ($z_j$ or $d_j$) is easier than tracing multi-layer compositional circuits across spatial patches, heads, and MLPs end-to-end.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">Bricken et al. (2023), "Towards Monosemanticity: Decomposing Language Models with Dictionary Learning", Transformer Circuits Thread; Gao et al. (2025), "Scaling and Evaluating Sparse Autoencoders", ICLR</span>
+        <span class="slide-num">47 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 48: Bridging All Three Levels -->
+    <section class="slide" data-slide="48" data-act="Synthesis" data-cite="">
+      <div class="slide-header">
+        <div class="slide-act-tag">Synthesis · Putting It Together</div>
+        <h2>One Biased Vision Model, Three Complementary Lenses</h2>
+      </div>
+      <div class="slide-body stack">
+        <div class="fig-frame" style="margin: 4px 0;">
+          <svg viewBox="0 0 1120 265" width="1120" height="265" role="img" aria-label="Unified summary from Where to What to How">
+            <defs><marker id="arr-bridge" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><polygon points="0 0, 10 5, 0 10" fill="#0b3d91"/></marker></defs>
+            <rect x="16" y="20" width="336" height="225" rx="10" fill="#eff6ff" stroke="#0072b2" stroke-width="2.5"/>
+            <text x="38" y="54" font-size="16" font-weight="800" fill="#0072b2">1. WHERE (Act 1)</text>
+            <text x="38" y="84" font-size="18" font-weight="700" fill="#0f172a">Grad-CAM / ViT / Checks</text>
+            <text x="38" y="120" font-size="15.5" fill="#334155">&bull; Locates animal torso &amp; head</text>
+            <text x="38" y="150" font-size="15.5" fill="#334155">&bull; Verified by Adebayo &amp; Del/Ins</text>
+            <text x="38" y="190" font-size="15" font-weight="700" fill="#d55e00">Gap: Fur &amp; shape overlap spatially</text>
+
+            <line x1="360" y1="132" x2="394" y2="132" stroke="#0b3d91" stroke-width="3" marker-end="url(#arr-bridge)"/>
+
+            <rect x="400" y="20" width="336" height="225" rx="10" fill="#ecfdf5" stroke="#009e73" stroke-width="2.5"/>
+            <text x="422" y="54" font-size="16" font-weight="800" fill="#009e73">2. WHAT (Act 2A)</text>
+            <text x="422" y="84" font-size="18" font-weight="700" fill="#0f172a">TCAV / CLIP-CBM / DVCE</text>
+            <text x="422" y="120" font-size="15.5" fill="#334155">&bull; Exposes W[Dog, white] = +1.77</text>
+            <text x="422" y="150" font-size="15.5" fill="#334155">&bull; Zeroing color: 31.2% &rarr; 98.2%</text>
+            <text x="422" y="190" font-size="15" font-weight="700" fill="#d55e00">Gap: Needs pre-chosen concepts</text>
+
+            <line x1="744" y1="132" x2="778" y2="132" stroke="#0b3d91" stroke-width="3" marker-end="url(#arr-bridge)"/>
+
+            <rect x="784" y="20" width="320" height="225" rx="10" fill="#fffbeb" stroke="#d55e00" stroke-width="2.5"/>
+            <text x="806" y="54" font-size="16" font-weight="800" fill="#d55e00">3. HOW (Act 2B)</text>
+            <text x="806" y="84" font-size="18" font-weight="700" fill="#0f172a">SAEs / Patching / Steering</text>
+            <text x="806" y="120" font-size="15.5" fill="#334155">&bull; Unsupervised latents &amp; heads</text>
+            <text x="806" y="150" font-size="15.5" fill="#334155">&bull; Linear erasure: 52.3% &rarr; 96.3%</text>
+            <text x="806" y="190" font-size="15" font-weight="700" fill="#009e73">Outcome: Causal understanding</text>
+          </svg>
+        </div>
+        <div class="takeaway">
+          <p><strong>Practical workflow:</strong> locate suspicious regions (Act 1) &rarr; quantify semantic reliance (Act 2A) &rarr; isolate and steer internal mechanisms (Act 2B).</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">ROB313 &mdash; Unified Three-Level XAI Synthesis</span>
+        <span class="slide-num">48 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 49: Methods Summary I (Act 1 — No Exam Claims) -->
+    <section class="slide" data-slide="49" data-act="Summary" data-cite="">
+      <div class="slide-header">
+        <div class="slide-act-tag">Summary · Reference I</div>
+        <h2>Summary (I): Act 1 &mdash; Spatial Attribution Methods</h2>
+      </div>
+      <div class="slide-body stack">
+        <table class="clean-table compact" style="font-size: 15px; line-height: 1.18;">
+          <thead>
+            <tr>
+              <th style="width: 17%;">Method</th>
+              <th style="width: 13%;">Axes / Scope</th>
+              <th style="width: 28%;">Question Answered</th>
+              <th style="width: 42%;">Key Assumptions &amp; Failure Modes to Watch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Vanilla Saliency</strong></td>
+              <td>Local &middot; Specific</td>
+              <td>Instant pixel sensitivity $|\nabla_x y^t|$ at $x$.</td>
+              <td>ReLU slope jumps cause visual noise; gradients vanish in flat saturated regions.</td>
+            </tr>
+            <tr>
+              <td><strong>SmoothGrad</strong></td>
+              <td>Local &middot; Specific</td>
+              <td>Denoised contour via signed noisy averaging.</td>
+              <td>Sensitive to noise scale $\sigma$ and $N\times$ cost; still misses saturated regions.</td>
+            </tr>
+            <tr>
+              <td><strong>Integrated Grad.</strong></td>
+              <td>Local &middot; Specific</td>
+              <td>Pixel credit along path $x' \to x$.</td>
+              <td>Sensitive to baseline $x'$ ($x'=\mathbf{0}$ blinds black pixels); straight paths leave image manifold.</td>
+            </tr>
+            <tr>
+              <td><strong>CAM / Grad-CAM</strong></td>
+              <td>Local &middot; Specific</td>
+              <td>Coarse localization via last conv maps $A^k$.</td>
+              <td>CAM needs GAP+Linear head; $7\times 7$ map blurs edges and merges overlapping cues (color vs. shape).</td>
+            </tr>
+            <tr>
+              <td><strong>RISE</strong></td>
+              <td>Local &middot; Agnostic</td>
+              <td>Score-weighted map under random smooth masks.</td>
+              <td>High query cost (hundreds of passes); random masking creates off-manifold boundary artifacts.</td>
+            </tr>
+            <tr>
+              <td><strong>LIME</strong></td>
+              <td>Local &middot; Agnostic</td>
+              <td>Weighted linear weights over SLIC superpixels.</td>
+              <td>Assumes local linearity; unstable to SLIC cuts, sampling seed, kernel width $\sigma$, and gray-fill shifts.</td>
+            </tr>
+            <tr>
+              <td><strong>SHAP / KernelSHAP</strong></td>
+              <td>Local &middot; Agnostic</td>
+              <td>Fair credit conserving $f(x) - f(\emptyset)$.</td>
+              <td>Exact $2^K$ intractable; KernelSHAP needs $500$&ndash;$2000$ passes and inherits off-manifold masking shifts.</td>
+            </tr>
+            <tr>
+              <td><strong>ViT Rollout / Chefer</strong></td>
+              <td>Local &middot; Specific</td>
+              <td>Patch relevance tracking residual skips.</td>
+              <td>Raw attention omits residual skips; Rollout is class-agnostic &amp; drops MLPs; coarse $14\times 14$ patch grid.</td>
+            </tr>
+            <tr>
+              <td><strong>Adebayo &amp; Del/Ins</strong></td>
+              <td>Evaluation</td>
+              <td>Tests weight sensitivity ($\bar{\rho}$) &amp; pixel fidelity.</td>
+              <td>Passing sanity checks is necessary, not sufficient; Del/Ins AUC shifts under blur vs. gray masking.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">ROB313 &mdash; XAI Methods Summary (Part I)</span>
+        <span class="slide-num">49 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 50: Methods Summary II (Acts 2A & 2B — No Exam Claims) -->
+    <section class="slide" data-slide="50" data-act="Summary" data-cite="">
+      <div class="slide-header">
+        <div class="slide-act-tag">Summary · Reference II</div>
+        <h2>Summary (II): Acts 2A &amp; 2B &mdash; Concepts &amp; Mechanistic Interp</h2>
+      </div>
+      <div class="slide-body stack">
+        <table class="clean-table compact" style="font-size: 15px; line-height: 1.18;">
+          <thead>
+            <tr>
+              <th style="width: 19%;">Method</th>
+              <th style="width: 13%;">Axes / Scope</th>
+              <th style="width: 26%;">Question Answered</th>
+              <th style="width: 42%;">Key Assumptions &amp; Failure Modes to Watch</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>TCAV</strong></td>
+              <td>Global &middot; Specific</td>
+              <td>Class sensitivity to concept $C$ in frozen layer $\ell$.</td>
+              <td>Assumes linear concept separation in layer $\ell$; needs curated $\pm$ sets &amp; null checks; correlational only.</td>
+            </tr>
+            <tr>
+              <td><strong>CBM (Supervised)</strong></td>
+              <td>By Design</td>
+              <td>Bottleneck $x \to c \to y$ with test-time edits.</td>
+              <td>Requires dense concept labels; continuous bottlenecks risk <strong>concept leakage</strong> and poor spatial focus.</td>
+            </tr>
+            <tr>
+              <td><strong>CLIP-CBM</strong></td>
+              <td>By Design</td>
+              <td>Zero-shot concept scores from CLIP prompts $s_j$.</td>
+              <td>Limited to pre-chosen text prompts; inherits CLIP biases, prompt sensitivity, and concept leakage.</td>
+            </tr>
+            <tr>
+              <td><strong>DVCE / DiME</strong></td>
+              <td>Local &middot; Specific</td>
+              <td>Minimal on-manifold edit flipping $f(x)$ to $t'$.</td>
+              <td>Slow iterative diffusion; quality capped by generative prior and may alter unintended image attributes.</td>
+            </tr>
+            <tr>
+              <td><strong>Feature Viz / Net Diss.</strong></td>
+              <td>Global &middot; Specific</td>
+              <td>Synthesizes or IoU-aligns single-unit patterns.</td>
+              <td>Assumes single units have one meaning (fails under <strong>polysemanticity</strong>); Net Diss. needs labeled probes.</td>
+            </tr>
+            <tr>
+              <td><strong>SAEs &amp; PatchSAE</strong></td>
+              <td>Global &middot; Specific</td>
+              <td>Sparse dictionary $\{d_j\}$ unpacking superposition.</td>
+              <td>Not strictly monosemantic (splitting, absorption, dark matter); needs post-hoc naming &amp; causal checks.</td>
+            </tr>
+            <tr>
+              <td><strong>ViT TextSpan</strong></td>
+              <td>Global &middot; Specific</td>
+              <td>Projects intermediate head outputs onto CLIP text.</td>
+              <td>Assumes additive residual stream &amp; text prompt coverage; observational alignment $\neq$ causal necessity.</td>
+            </tr>
+            <tr>
+              <td><strong>Patching &amp; Steering</strong></td>
+              <td>Causal &middot; Specific</td>
+              <td>Swaps outputs causally &amp; projects out bias vectors.</td>
+              <td>Clean&rarr;corr proves sufficiency (not necessity under backups); steering assumes linear concept axes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">ROB313 &mdash; XAI Methods Summary (Part II)</span>
+        <span class="slide-num">50 / 51</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 51: Colab Notebook -->
+    <section class="slide" data-slide="51" data-act="Lab Session" data-cite="">
+      <div class="slide-header">
+        <div class="slide-act-tag">Hands-On Practice · Colab Notebook</div>
+        <h2>Lab Practice: Catching &amp; Fixing a Shortcut Bias</h2>
+      </div>
+      <div class="slide-body">
+        <p><strong>Dataset (<code>Cats_Dogs_Cars_Reduced</code>):</strong> Train models on <em>White Dogs</em>, <em>Black Cats</em>, and both-color <em>Cars</em>; evaluate on <strong>Black Dogs &amp; White Cats</strong> across all three levels in free-tier Colab (T4 GPU):</p>
+        <div class="fig-frame" style="margin: 6px 0;">
+          <svg viewBox="0 0 1120 218" width="1120" height="218" role="img" aria-label="Three-part Colab lab progression">
+            <rect x="16" y="16" width="340" height="184" rx="8" fill="#eff6ff" stroke="#0072b2" stroke-width="2.2"/>
+            <text x="36" y="46" font-size="15" font-weight="800" fill="#0072b2">PART 1 · WHERE?</text>
+            <text x="36" y="76" font-size="16" font-weight="700" fill="#0f172a">ResNet-18 + Grad-CAM + Checks</text>
+            <text x="36" y="106" font-size="14.5" fill="#334155">&bull; 100% ID val collapses to ~8% OOD</text>
+            <text x="36" y="132" font-size="14.5" fill="#334155">&bull; Grad-CAM highlights animal torso</text>
+            <text x="36" y="158" font-size="14.5" fill="#334155">&bull; Run Adebayo check &amp; Deletion AUC</text>
+            <text x="36" y="184" font-size="13.5" font-weight="700" fill="#d55e00">&rarr; Cannot separate fur from shape</text>
+
+            <rect x="390" y="16" width="340" height="184" rx="8" fill="#ecfdf5" stroke="#009e73" stroke-width="2.2"/>
+            <text x="410" y="46" font-size="15" font-weight="800" fill="#009e73">PART 2 · WHAT?</text>
+            <text x="410" y="76" font-size="16" font-weight="700" fill="#0f172a">CLIP-CBM Audit &amp; Intervention</text>
+            <text x="410" y="106" font-size="14.5" fill="#334155">&bull; Train linear CBM on 8 CLIP concepts</text>
+            <text x="410" y="132" font-size="14.5" fill="#334155">&bull; Inspect W &amp; exact linear Shapley ϕⱼ</text>
+            <text x="410" y="158" font-size="14.5" fill="#334155">&bull; Zero white/black concepts at test time</text>
+            <text x="410" y="184" font-size="13.5" font-weight="700" fill="#009e73">&rarr; OOD recovers 31.2% &rarr; 98.2%</text>
+
+            <rect x="764" y="16" width="340" height="184" rx="8" fill="#fffbeb" stroke="#d55e00" stroke-width="2.2"/>
+            <text x="784" y="46" font-size="15" font-weight="800" fill="#d55e00">PART 3 · HOW?</text>
+            <text x="784" y="76" font-size="16" font-weight="700" fill="#0f172a">Direction Erasure &amp; Superposition</text>
+            <text x="784" y="106" font-size="14.5" fill="#334155">&bull; Opaque ResNet-18 probe (no CBM)</text>
+            <text x="784" y="132" font-size="14.5" fill="#334155">&bull; Project out v_color (52.3% &rarr; 96.3%)</text>
+            <text x="784" y="158" font-size="14.5" fill="#334155">&bull; Train 2D toy pentagon (M=5, D=2)</text>
+            <text x="784" y="184" font-size="13.5" font-weight="700" fill="#0b3d91">&rarr; Mechanistic bias erasure works</text>
+          </svg>
+        </div>
+        <div class="takeaway">
+          <p><strong>Colab Notebook:</strong> we start working through this notebook together today, and you can continue exploring the remaining parts at your own pace.</p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span class="slide-cite">ROB313 &mdash; Hands-On Practice</span>
+        <span class="slide-num">51 / 51</span>
+      </div>
+    </section>
+    <div id="overview-overlay">
+      <div id="overview-grid"></div>
+    </div>
+    <div id="jump-dialog">
+      <label for="jump-input" style="font-weight:700;">Go to slide:</label>
+      <input id="jump-input" type="number" min="1" max="51">
+      <button id="jump-go" class="preset-btn active">Go</button>
+    </div>
+    <div id="help-overlay" role="dialog" aria-label="Presenter keyboard shortcuts">
+      <h3>Keyboard Shortcuts</h3>
+      <ul>
+        <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd> <kbd>Space</kbd> Navigate slides</li>
+        <li><kbd>1</kbd>&ndash;<kbd>4</kbd> Switch interactive presets on interactive slides</li>
+        <li><kbd>O</kbd> Toggle slide grid overview</li>
+        <li><kbd>G</kbd> Jump to slide number</li>
+        <li><kbd>F</kbd> Toggle fullscreen</li>
+        <li><kbd>?</kbd> / <kbd>H</kbd> Toggle this help overlay (<kbd>Esc</kbd> closes)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</body>
+</html>
